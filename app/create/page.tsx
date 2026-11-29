@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import Link from "next/link";
 import {
   ChangeEvent,
   DragEvent,
@@ -378,6 +379,135 @@ export default function CreatePage() {
   const [showAllCompanies, setShowAllCompanies] = useState(false);
   const [showAllTemplates, setShowAllTemplates] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Smart Auto-Draft (Minimal Input Mode)
+  const [showAutoDraftModal, setShowAutoDraftModal] = useState(false);
+  const [isAutoDrafting, setIsAutoDrafting] = useState(false);
+  const [autoDraftName, setAutoDraftName] = useState("");
+  const [autoDraftRole, setAutoDraftRole] = useState("");
+  const [autoDraftLevel, setAutoDraftLevel] = useState<"Intern / Fresher" | "Junior (1-3 yrs)" | "Mid-Senior (3-6 yrs)" | "Lead / Staff (7+ yrs)">("Mid-Senior (3-6 yrs)");
+  const [autoDraftCompany, setAutoDraftCompany] = useState("");
+  const [autoDraftSkills, setAutoDraftSkills] = useState("");
+  const [autoDraftCompanies, setAutoDraftCompanies] = useState("");
+  const [autoDraftDegree, setAutoDraftDegree] = useState("");
+  const [autoDraftCollege, setAutoDraftCollege] = useState("");
+
+  const handleRunAutoDraft = async () => {
+    if (!autoDraftName.trim() || !autoDraftRole.trim()) {
+      alert("Please provide your Full Name and Target Role.");
+      return;
+    }
+
+    setIsAutoDrafting(true);
+    try {
+      const workHistory = autoDraftCompanies
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const parts = line.split("-");
+          return {
+            company: parts[0]?.trim() || "Technology Company",
+            role: parts[1]?.trim() || autoDraftRole,
+            duration: parts[2]?.trim() || "2023 - Present",
+          };
+        });
+
+      const educationList = autoDraftDegree
+        ? [
+            {
+              degree: autoDraftDegree,
+              institution: autoDraftCollege || "University Institute of Technology",
+              year: "2024",
+            },
+          ]
+        : [];
+
+      const res = await fetch("/api/ai/auto-generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: autoDraftName,
+          email: email || `${autoDraftName.toLowerCase().replace(/\s+/g, ".")}@example.com`,
+          phone: phone || "+1 (555) 019-2834",
+          location: location || "San Francisco, CA / Remote",
+          linkedin: linkedin,
+          github: github,
+          targetRole: autoDraftRole,
+          targetLevel: autoDraftLevel,
+          targetCompany: autoDraftCompany,
+          skills: autoDraftSkills,
+          workHistory: workHistory.length > 0 ? workHistory : undefined,
+          education: educationList.length > 0 ? educationList : undefined,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success && data.resumeData) {
+        const gen = data.resumeData;
+        setFullName(gen.fullName);
+        if (gen.email) setEmail(gen.email);
+        if (gen.phone) setPhone(gen.phone);
+        if (gen.location) setLocation(gen.location);
+        if (gen.targetRole) setPosition(gen.targetRole);
+        if (gen.targetCompany) setSelectedCompany(gen.targetCompany);
+        if (gen.summary) setSummary(gen.summary);
+        if (gen.skills) setSkills(gen.skills);
+
+        type GenExp = { company?: string; role?: string; startDate?: string; endDate?: string; location?: string; details?: string };
+        if (Array.isArray(gen.experience) && gen.experience.length > 0) {
+          setExperienceItems(
+            gen.experience.map((e: GenExp) => ({
+              id: makeId(),
+              company: e.company || "Tech Company",
+              role: e.role || gen.targetRole,
+              startDate: e.startDate || "2023",
+              endDate: e.endDate || "Present",
+              location: e.location || "Hybrid",
+              details: e.details || "",
+            }))
+          );
+        }
+
+        type GenEdu = { degree?: string; institution?: string; startYear?: string; endYear?: string; grade?: string; details?: string };
+        if (Array.isArray(gen.education) && gen.education.length > 0) {
+          setEducation(
+            gen.education.map((ed: GenEdu) => ({
+              id: makeId(),
+              degree: ed.degree || "Degree",
+              institution: ed.institution || "University",
+              startDate: ed.startYear || "2020",
+              endDate: ed.endYear || "2024",
+              grade: ed.grade || "",
+              details: ed.details || "",
+            }))
+          );
+        }
+
+        type GenProj = { name?: string; role?: string; link?: string; details?: string };
+        if (Array.isArray(gen.projects) && gen.projects.length > 0) {
+          setProjects(
+            gen.projects.map((p: GenProj) => ({
+              id: makeId(),
+              name: p.name || "Project",
+              role: p.role || "Developer",
+              link: p.link || "",
+              details: p.details || "",
+            }))
+          );
+        }
+
+        setShowAutoDraftModal(false);
+        alert("✨ Success! Resume auto-drafted with Google XYZ formula action verbs and ATS keywords.");
+      } else {
+        alert(data.error || "Failed to auto-generate. Please try again.");
+      }
+    } catch {
+      alert("Network error generating resume.");
+    } finally {
+      setIsAutoDrafting(false);
+    }
+  };
 
   const skillList = useMemo(
     () => skills.split(",").map((item) => item.trim()).filter(Boolean),
@@ -853,6 +983,113 @@ export default function CreatePage() {
           <p>Tell ResumeAI about your target job or internship and your real experience. Gemini will use this information later to analyze the opportunity and tailor your resume without inventing qualifications.</p>
           <div className="intro-pills"><span>✓ ATS focused</span><span>✦ Gemini powered</span><span>⚡ Job & internship ready</span></div>
         </section>
+
+        {/* SMART AUTO-DRAFT BANNER */}
+        <div style={{ background: "linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(56, 189, 248, 0.16))", border: "1px solid rgba(124, 58, 237, 0.45)", borderRadius: 16, padding: "20px 24px", marginBottom: 32, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16, boxShadow: "0 10px 30px rgba(0,0,0,0.3)" }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+              <span style={{ fontSize: 20 }}>⚡</span>
+              <strong style={{ color: "white", fontSize: 16 }}>Low on Time? Try Smart AI Auto-Draft</strong>
+              <span style={{ backgroundColor: "#22c55e", color: "black", fontSize: 11, fontWeight: 800, padding: "2px 8px", borderRadius: 10 }}>ZERO EFFORT</span>
+            </div>
+            <p style={{ color: "#cbd5e1", fontSize: 13, margin: 0, maxWidth: 640, lineHeight: 1.5 }}>
+              Don&apos;t want to write lengthy descriptions? Just enter your role and company names — Gemini AI writes full Google XYZ formula bullets, executive summary, and ATS keywords for you!
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: 12 }}>
+            <Link href="/audit" style={{ padding: "10px 16px", borderRadius: 8, background: "rgba(255,255,255,0.08)", color: "#c4b5fd", border: "1px solid rgba(124, 58, 237, 0.3)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
+              📄 Audit Old Resume
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setAutoDraftName(fullName);
+                setAutoDraftRole(position || "Software Engineer");
+                setAutoDraftCompany(selectedCompany);
+                setAutoDraftSkills(skills);
+                setShowAutoDraftModal(true);
+              }}
+              style={{ padding: "10px 20px", borderRadius: 8, background: "linear-gradient(135deg, #7c3aed, #2563eb)", color: "white", border: "none", fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 14px rgba(124, 58, 237, 0.45)" }}
+            >
+              ✨ Launch AI Auto-Draft →
+            </button>
+          </div>
+        </div>
+
+        {/* AUTO-DRAFT MODAL */}
+        {showAutoDraftModal && (
+          <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.8)", backdropFilter: "blur(8px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+            <div style={{ backgroundColor: "#0c0617", border: "1px solid rgba(124, 58, 237, 0.4)", borderRadius: 20, width: "100%", maxWidth: 640, maxHeight: "90vh", overflowY: "auto", padding: 28, boxShadow: "0 25px 60px rgba(0,0,0,0.8)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+                <div>
+                  <h3 style={{ color: "white", fontSize: 20, fontWeight: 800, margin: 0 }}>⚡ Smart AI Auto-Draft</h3>
+                  <p style={{ color: "#94a3b8", fontSize: 13, margin: "4px 0 0" }}>Give basic facts; AI writes your entire ATS resume.</p>
+                </div>
+                <button type="button" onClick={() => setShowAutoDraftModal(false)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: 20, cursor: "pointer" }}>✕</button>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  <div>
+                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Your Full Name *</label>
+                    <input value={autoDraftName} onChange={(e) => setAutoDraftName(e.target.value)} placeholder="e.g. Priyanshu Choure" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Target Role *</label>
+                    <input value={autoDraftRole} onChange={(e) => setAutoDraftRole(e.target.value)} placeholder="e.g. Frontend Engineer" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                  </div>
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  <div>
+                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Experience Level</label>
+                    <select value={autoDraftLevel} onChange={(e) => setAutoDraftLevel(e.target.value as any)} style={{ width: "100%", padding: "10px 14px", backgroundColor: "#1e1338", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }}>
+                      <option value="Intern / Fresher">Intern / Fresher</option>
+                      <option value="Junior (1-3 yrs)">Junior (1-3 yrs)</option>
+                      <option value="Mid-Senior (3-6 yrs)">Mid-Senior (3-6 yrs)</option>
+                      <option value="Lead / Staff (7+ yrs)">Lead / Staff (7+ yrs)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Target Company (Optional)</label>
+                    <input value={autoDraftCompany} onChange={(e) => setAutoDraftCompany(e.target.value)} placeholder="e.g. Google, Microsoft, TCS" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Your Core Skills (comma separated) *</label>
+                  <input value={autoDraftSkills} onChange={(e) => setAutoDraftSkills(e.target.value)} placeholder="e.g. React, Next.js, TypeScript, Tailwind, REST APIs, Git" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                </div>
+
+                <div>
+                  <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Work History (Company - Role) - 1 per line</label>
+                  <span style={{ display: "block", color: "#94a3b8", fontSize: 11, marginBottom: 6 }}>No description needed! AI writes all XYZ bullet points automatically.</span>
+                  <textarea value={autoDraftCompanies} onChange={(e) => setAutoDraftCompanies(e.target.value)} placeholder="Tech Solutions - Frontend Developer - 2023-Present&#10;Innovate Labs - Web Intern - 2022-2023" rows={3} style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13, resize: "vertical" }} />
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  <div>
+                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Degree / Qualification</label>
+                    <input value={autoDraftDegree} onChange={(e) => setAutoDraftDegree(e.target.value)} placeholder="e.g. B.Tech Computer Science" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>College / University</label>
+                    <input value={autoDraftCollege} onChange={(e) => setAutoDraftCollege(e.target.value)} placeholder="e.g. Technological University" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleRunAutoDraft}
+                  disabled={isAutoDrafting}
+                  style={{ width: "100%", padding: "14px", marginTop: 8, borderRadius: 10, background: "linear-gradient(135deg, #7c3aed, #2563eb)", color: "white", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: "0 6px 18px rgba(124, 58, 237, 0.4)" }}
+                >
+                  {isAutoDrafting ? "⚡ Drafting with Google XYZ Formula..." : "✨ Generate My Complete Resume with AI →"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="layout">
           <div className="main-column">

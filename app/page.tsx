@@ -83,7 +83,7 @@ export default function Home() {
           <nav className="desktop-nav">
             <a href="#how-it-works">How it works</a>
             <a href="#features">Features</a>
-            <a href="#testimonials">Reviews</a>
+            <Link href="/audit" style={{ color: "#c4b5fd", fontWeight: 600 }}>⚡ Audit Old Resume</Link>
             <Link href="/pricing">Pricing & Ads</Link>
           </nav>
 
