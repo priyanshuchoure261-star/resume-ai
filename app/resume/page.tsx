@@ -6,6 +6,7 @@ import CareerChatbot from "@/components/chat/CareerChatbot";
 import ResumeRenderer from "@/components/resume/ResumeRenderer";
 import AuthGuard from "@/components/auth/AuthGuard";
 import PromotionSlot from "@/components/ads/PromotionSlot";
+import LiveCustomizerModal, { CustomizerProfile } from "@/components/resume/LiveCustomizerModal";
 
 type Education = {
   id: string;
@@ -158,6 +159,8 @@ export default function ResumePage() {
   const [profile, setProfile] = useState<ResumeProfile | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showCustomizer, setShowCustomizer] = useState(false);
+  const [hidePhotoForATS, setHidePhotoForATS] = useState(false);
 
   useEffect(() => {
     try {
@@ -180,6 +183,61 @@ export default function ResumePage() {
       setLoading(false);
     }
   }, []);
+
+  const persistProfile = (nextProfile: ResumeProfile) => {
+    setProfile(nextProfile);
+    try {
+      const serialized = JSON.stringify(nextProfile);
+      sessionStorage.setItem(PROFILE_STORAGE_KEY, serialized);
+      sessionStorage.setItem("resumeAIData", serialized);
+      sessionStorage.setItem("resumeProfile", serialized);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleTemplateSwitch = (nextTemplateId: string) => {
+    if (!profile) return;
+    persistProfile({
+      ...profile,
+      templateId: nextTemplateId,
+      template: nextTemplateId,
+    });
+  };
+
+  const handleSaveCustomization = (updated: CustomizerProfile) => {
+    const nextProfile: ResumeProfile = {
+      ...(profile || {}),
+      ...(updated as unknown as ResumeProfile),
+    };
+    persistProfile(nextProfile);
+
+    // Also sync analysis overrides if present so user's custom summary/skills/experience show immediately
+    if (analysis?.optimizedResume) {
+      const updatedSkills = (updated.skills || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const nextAnalysis: AnalysisResult = {
+        ...analysis,
+        optimizedResume: {
+          ...analysis.optimizedResume,
+          professionalSummary: updated.summary || analysis.optimizedResume.professionalSummary,
+          skills: updatedSkills.length > 0 ? updatedSkills : analysis.optimizedResume.skills,
+          experience: [], // let structured experience items take priority
+          projects: [],
+        },
+      };
+      setAnalysis(nextAnalysis);
+      try {
+        sessionStorage.setItem(ANALYSIS_STORAGE_KEY, JSON.stringify(nextAnalysis));
+      } catch {
+        // ignore
+      }
+    }
+
+    setShowCustomizer(false);
+  };
 
  const template = normalizeTemplate(
   profile?.templateId || profile?.template
@@ -384,8 +442,22 @@ export default function ResumePage() {
             Match Report
           </Link>
           <Link href="/create" className="back-btn">
-            ← Change template
+            ← Full Form
           </Link>
+
+          <button
+            type="button"
+            className="back-btn"
+            style={{
+              background: "rgba(124, 58, 237, 0.2)",
+              borderColor: "rgba(167, 139, 250, 0.45)",
+              color: "#e9d5ff",
+              cursor: "pointer",
+            }}
+            onClick={() => setShowCustomizer(true)}
+          >
+            ✏️ Live Customize & AI
+          </button>
 
           <button
             className="download-btn"
@@ -460,7 +532,7 @@ export default function ResumePage() {
           >
             <ResumeRenderer
               template={template}
-              profile={profile}
+              profile={hidePhotoForATS ? { ...profile, profileImage: "" } : profile}
               name={name}
               position={position}
               company={company}
@@ -485,15 +557,81 @@ export default function ResumePage() {
           <aside className="side-panel no-print">
             <div className="side-card template-status">
               <span className="card-label">
-                SELECTED TEMPLATE
+                CUSTOMIZE & TEMPLATE
               </span>
 
               <h3>{templateName}</h3>
 
-              <p>
-                This resume is rendered using the actual
-                {` ${templateName}`} layout.
-              </p>
+              <button
+                type="button"
+                onClick={() => setShowCustomizer(true)}
+                style={{
+                  width: "100%",
+                  marginTop: 10,
+                  marginBottom: 14,
+                  padding: "10px 12px",
+                  borderRadius: 10,
+                  border: "1px solid rgba(167, 139, 250, 0.45)",
+                  background: "linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(37, 99, 235, 0.28))",
+                  color: "#f5f3ff",
+                  fontSize: 13,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                ✏️ Edit Text & ✨ AI Magic Rewrite
+              </button>
+
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", marginBottom: 8 }}>
+                1-CLICK TEMPLATE SWITCHER
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
+                {Object.entries(templateNames).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => handleTemplateSwitch(id)}
+                    style={{
+                      padding: "5px 9px",
+                      borderRadius: 6,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      border:
+                        template === id
+                          ? "1px solid #a78bfa"
+                          : "1px solid rgba(255, 255, 255, 0.12)",
+                      background:
+                        template === id
+                          ? "rgba(124, 58, 237, 0.35)"
+                          : "rgba(255, 255, 255, 0.04)",
+                      color: template === id ? "#fff" : "#cbd5e1",
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  fontSize: 12,
+                  color: "#cbd5e1",
+                  cursor: "pointer",
+                  paddingTop: 10,
+                  borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={hidePhotoForATS}
+                  onChange={(e) => setHidePhotoForATS(e.target.checked)}
+                />
+                <span>US/UK Strict ATS (Hide Photo)</span>
+              </label>
             </div>
 
             {analysis && (
@@ -584,6 +722,16 @@ export default function ResumePage() {
           </aside>
         </div>
       </section>
+
+      {showCustomizer && profile && (
+        <LiveCustomizerModal
+          profile={profile as unknown as CustomizerProfile}
+          currentSummary={summary}
+          currentSkills={skills}
+          onClose={() => setShowCustomizer(false)}
+          onSave={handleSaveCustomization}
+        />
+      )}
 
       <style jsx global>{`
         * {

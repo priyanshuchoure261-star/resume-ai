@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { callGroqChat, isGroqConfigured } from "@/lib/groq";
 
 /* =========================================================
    ENV
@@ -801,6 +802,42 @@ async function callGemini(
 async function generateAnalysis(
   prompt: string
 ) {
+  // 1. Try Groq (Ultra-Fast 500ms - 1.5s, high quota)
+  if (isGroqConfigured()) {
+    try {
+      const groqRes = await callGroqChat({
+        messages: [{ role: "user", content: prompt }],
+        system: "You are an expert ATS resume evaluator. You must return only a valid JSON object matching the requested schema.",
+        maxTokens: 3500,
+        responseFormat: "json_object",
+      });
+
+      if (groqRes && groqRes.length > 50) {
+        return {
+          ok: true,
+          status: 200,
+          responseText: JSON.stringify({
+            candidates: [{ content: { parts: [{ text: groqRes }] } }],
+          }),
+          errorMessage: "",
+          model: "groq-qwen3.8-27b",
+        };
+      }
+    } catch (err: unknown) {
+      console.warn("Groq attempt failed in analyze-resume, falling back to Gemini:", err);
+    }
+  }
+
+  if (!GEMINI_API_KEY) {
+    return {
+      ok: false,
+      status: 503,
+      responseText: "",
+      errorMessage: "AI service unavailable. Please check GROQ_API_KEY or GEMINI_API_KEY.",
+      model: "groq",
+    };
+  }
+
   const models =
     await getModelCandidates();
 
@@ -938,11 +975,11 @@ export async function POST(
        API KEY
     ----------------------------------------------------- */
 
-    if (!GEMINI_API_KEY) {
+    if (!GEMINI_API_KEY && !isGroqConfigured()) {
       return NextResponse.json(
         {
           error:
-            "GEMINI_API_KEY is missing. Add it to .env.local and restart the Next.js server.",
+            "AI API key is missing. Add GROQ_API_KEY or GEMINI_API_KEY to .env.local / Vercel.",
         },
         {
           status: 500,

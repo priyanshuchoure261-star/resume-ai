@@ -1,5 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
+import { callGroqChat, isGroqConfigured } from "@/lib/groq";
 
 export const runtime = "nodejs";
 
@@ -127,11 +128,11 @@ function normalizeHistory(value: unknown): ChatMessage[] {
 
 export async function POST(request: NextRequest) {
   try {
-    if (!GEMINI_API_KEY) {
+    if (!GEMINI_API_KEY && !isGroqConfigured()) {
       return NextResponse.json(
         {
           success: false,
-          error: "Gemini API key is not configured. Check GEMINI_API_KEY in .env.local.",
+          error: "AI API key is not configured. Add GROQ_API_KEY or GEMINI_API_KEY in .env.local / Vercel.",
         },
         { status: 500 }
       );
@@ -178,6 +179,40 @@ export async function POST(request: NextRequest) {
         parts: [{ text: message }],
       },
     ];
+
+    // 1. Try Groq (Ultra-Fast ~500ms response time)
+    const groqMessages = [
+      ...conversationHistory.map((item) => ({
+        role: item.role as "user" | "assistant",
+        content: item.content,
+      })),
+      { role: "user" as const, content: message },
+    ];
+
+    const groqReply = await callGroqChat({
+      messages: groqMessages,
+      system: buildSystemInstruction(context),
+      maxTokens: 1000,
+      model: "qwen/qwen3.8-27b",
+    });
+
+    if (groqReply) {
+      return NextResponse.json({
+        success: true,
+        reply: groqReply,
+        source: "groq-fast",
+      });
+    }
+
+    if (!GEMINI_API_KEY) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "AI service is temporarily unavailable. Please try again in a moment.",
+        },
+        { status: 503 }
+      );
+    }
 
     const models = getCandidateModels();
     let lastError = "Unable to process your message right now.";

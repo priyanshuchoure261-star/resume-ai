@@ -6,6 +6,8 @@
  * 3. Bullet Point Magic Wand (1-click metric-driven rewrites)
  */
 
+import { callGroqJSON } from "./groq";
+
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY?.trim() || "";
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -252,6 +254,19 @@ JSON Schema required:
   ]
 }`;
 
+  // 1. Try Groq (Ultra-Fast 500ms - 1.5s response time)
+  const groqResume = await callGroqJSON<GeneratedResumeData>({
+    prompt,
+    system: systemInstruction,
+    maxTokens: 3500,
+    model: "qwen/qwen3.8-27b",
+  });
+
+  if (groqResume && groqResume.fullName && Array.isArray(groqResume.experience)) {
+    return groqResume;
+  }
+
+  // 2. Fallback to Gemini
   const geminiResponse = await callGemini(prompt, systemInstruction);
 
   if (geminiResponse) {
@@ -340,6 +355,19 @@ JSON Schema:
   }
 }`;
 
+  // 1. Try Groq (Ultra-Fast 500ms - 1.5s response time)
+  const groqAudit = await callGroqJSON<ResumeAuditResult>({
+    prompt,
+    system: systemInstruction,
+    maxTokens: 3500,
+    model: "qwen/qwen3.8-27b",
+  });
+
+  if (groqAudit && groqAudit.overallScore && Array.isArray(groqAudit.bulletEnhancements)) {
+    return groqAudit;
+  }
+
+  // 2. Fallback to Gemini
   const geminiResponse = await callGemini(prompt, systemInstruction);
 
   if (geminiResponse) {
@@ -378,6 +406,20 @@ Output JSON:
   "conciseVersion": "Crisp, compact version ideal for strict 1-page resume fit",
   "metricVersion": "Metric-heavy version following Google XYZ formula with concrete percentage/number impact"
 }`;
+
+  const groqRewrite = await callGroqJSON<{
+    impactVersion: string;
+    conciseVersion: string;
+    metricVersion: string;
+  }>({
+    prompt,
+    maxTokens: 800,
+    model: "qwen/qwen3.8-27b",
+  });
+
+  if (groqRewrite && groqRewrite.impactVersion) {
+    return groqRewrite;
+  }
 
   const res = await callGemini(prompt);
   if (res) {
