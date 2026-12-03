@@ -1,13 +1,21 @@
 "use client";
 
 import type { TemplateProps } from "../types";
-import { CommonResumeContent } from "../ResumeBlocks";
+import {
+  ListSection,
+  ExperienceAndRest,
+} from "../ResumeBlocks";
 
+/**
+ * 03 EXECUTIVE — Wall Street / C-Suite Navy & Gold
+ * Full-bleed dark navy executive masthead with champagne gold divider,
+ * 3-column Core Competencies grid, followed by Leadership Experience.
+ */
 export default function ExecutiveTemplate(props: TemplateProps) {
   return (
-    <div className="resume-inner">
-      <header className="executive-header">
-        <div className="identity">
+    <div className="executive-shell">
+      <header className="executive-masthead">
+        <div className="executive-masthead-left">
           {props.profile.profileImage && (
             <img
               src={props.profile.profileImage}
@@ -15,25 +23,40 @@ export default function ExecutiveTemplate(props: TemplateProps) {
               className="profile-image"
             />
           )}
-
-          <h2>{props.name}</h2>
-
-          {props.position && <p>{props.position}</p>}
-
-          {props.company && (
-            <small>{props.company}</small>
-          )}
+          <div>
+            <h2>{props.name}</h2>
+            {props.position && <p>{props.position}</p>}
+            {props.company && <small>Target: {props.company}</small>}
+          </div>
         </div>
 
-        <div className="contact-info">
-          {props.contactItems.map((item, index) => (
-            <span key={index}>{item}</span>
+        <div className="executive-masthead-contact">
+          {props.contactItems.map((item, idx) => (
+            <span key={idx}>{item}</span>
           ))}
         </div>
       </header>
 
-      <div style={{ marginTop: 30 }}>
-        <CommonResumeContent {...props} showTruth />
+      <div className="resume-inner">
+        {props.summary && (
+          <ListSection title="EXECUTIVE PROFILE">
+            <p>{props.summary}</p>
+          </ListSection>
+        )}
+
+        {props.skills.length > 0 && (
+          <ListSection title="CORE COMPETENCIES">
+            <div className="executive-competency-grid">
+              {props.skills.map((skill) => (
+                <div key={skill} className="executive-competency-cell">
+                  ▪ {skill}
+                </div>
+              ))}
+            </div>
+          </ListSection>
+        )}
+
+        <ExperienceAndRest {...props} />
       </div>
     </div>
   );

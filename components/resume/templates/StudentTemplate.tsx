@@ -5,16 +5,22 @@ import {
   StandardHeader,
   ListSection,
   EducationBlock,
-  ProjectBlock,
+  ProjectsSection,
   InternshipBlock,
-  ExperienceBlock,
+  ExperienceSection,
   SimpleListBlock,
   CertificationBlock,
 } from "../ResumeBlocks";
 
+/**
+ * 08 STUDENT — Sky-Blue Campus & Fresher Card Grid
+ * Designed specifically for students, fresh graduates & interns:
+ * Prominent Education Card FIRST, followed by 2-Column Projects & Internships grid,
+ * then Technical Skills & Campus Achievements.
+ */
 export default function StudentTemplate(props: TemplateProps) {
   return (
-    <div>
+    <div className="student-shell">
       <header className="student-header">
         <StandardHeader {...props} />
       </header>
@@ -26,66 +32,45 @@ export default function StudentTemplate(props: TemplateProps) {
           </ListSection>
         )}
 
-        <div className="student-grid">
-          <div>
-            {props.education.length > 0 && (
-              <EducationBlock items={props.education} />
-            )}
-
-            {props.projects.length > 0 && (
-              <ProjectBlock items={props.projects} />
-            )}
-
-            {props.internships.length > 0 && (
-              <InternshipBlock items={props.internships} />
-            )}
+        {props.education.length > 0 && (
+          <div className="student-edu-highlight">
+            <EducationBlock items={props.education} />
           </div>
+        )}
 
-          <div>
-            {props.skills.length > 0 && (
-              <ListSection title="SKILLS">
-                <div className="skills-grid">
-                  {props.skills.map((skill) => (
-                    <span key={skill}>{skill}</span>
-                  ))}
-                </div>
-              </ListSection>
-            )}
-
-            {props.softSkills.length > 0 && (
-              <SimpleListBlock
-                title="STRENGTHS"
-                items={props.softSkills}
-              />
-            )}
-
-            {props.languages.length > 0 && (
-              <SimpleListBlock
-                title="LANGUAGES"
-                items={props.languages}
-              />
-            )}
-
+        <div className="student-grid">
+          <div className="student-col-card">
+            <ProjectsSection props={props} title="ACADEMIC & PERSONAL PROJECTS" />
             {props.certifications.length > 0 && (
               <CertificationBlock items={props.certifications} />
             )}
           </div>
+
+          <div className="student-col-card">
+            {props.internships.length > 0 && (
+              <InternshipBlock items={props.internships} />
+            )}
+            <ExperienceSection props={props} title="WORK & VOLUNTEER EXPERIENCE" />
+            {props.achievements.length > 0 && (
+              <SimpleListBlock title="CAMPUS ACHIEVEMENTS" items={props.achievements} />
+            )}
+          </div>
         </div>
 
-        {props.experience.length > 0 && (
-          <ExperienceBlock items={props.experience} />
-        )}
+        <div className="student-bottom-band">
+          {props.skills.length > 0 && (
+            <ListSection title="TECHNICAL SKILLS">
+              <div className="skills-grid">
+                {props.skills.map((skill) => (
+                  <span key={skill}>{skill}</span>
+                ))}
+              </div>
+            </ListSection>
+          )}
 
-        {props.achievements.length > 0 && (
-          <SimpleListBlock
-            title="ACHIEVEMENTS"
-            items={props.achievements}
-          />
-        )}
-
-        <div className="truth-note">
-          ResumeAI only uses information provided by the
-          candidate. Missing information is not fabricated.
+          {props.languages.length > 0 && (
+            <SimpleListBlock title="LANGUAGES" items={props.languages} />
+          )}
         </div>
       </div>
     </div>

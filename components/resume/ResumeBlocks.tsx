@@ -422,50 +422,71 @@ export function CommonResumeContent(
    EXPERIENCE + REST
    ============================================================ */
 
+export function ExperienceSection({
+  props,
+  title = "EXPERIENCE",
+}: {
+  props: TemplateProps;
+  title?: string;
+}) {
+  if (props.optimizedExperience.length > 0) {
+    return (
+      <ListSection title={title}>
+        <div className="text-list">
+          {props.optimizedExperience.map((item, index) => (
+            <p key={`optimized-${index}`}>{item}</p>
+          ))}
+        </div>
+      </ListSection>
+    );
+  }
+  if (props.experience.length > 0) {
+    return <ExperienceBlock items={props.experience} />;
+  }
+  if (props.plainExperience) {
+    return (
+      <ListSection title={title}>
+        <p>{props.plainExperience}</p>
+      </ListSection>
+    );
+  }
+  return null;
+}
+
+export function ProjectsSection({
+  props,
+  title = "PROJECTS",
+}: {
+  props: TemplateProps;
+  title?: string;
+}) {
+  if (props.optimizedProjects.length > 0) {
+    return (
+      <ListSection title={title}>
+        <div className="text-list">
+          {props.optimizedProjects.map((item, index) => (
+            <p key={`optimized-project-${index}`}>{item}</p>
+          ))}
+        </div>
+      </ListSection>
+    );
+  }
+  if (props.projects.length > 0) {
+    return <ProjectBlock items={props.projects} />;
+  }
+  return null;
+}
+
 export function ExperienceAndRest(props: TemplateProps) {
   return (
     <>
-      {props.optimizedExperience.length > 0 ? (
-        <ListSection title="EXPERIENCE">
-          <div className="text-list">
-            {props.optimizedExperience.map(
-              (item, index) => (
-                <p key={`optimized-${index}`}>
-                  {item}
-                </p>
-              )
-            )}
-          </div>
-        </ListSection>
-      ) : props.experience.length > 0 ? (
-        <ExperienceBlock items={props.experience} />
-      ) : props.plainExperience ? (
-        <ListSection title="EXPERIENCE">
-          <p>{props.plainExperience}</p>
-        </ListSection>
-      ) : null}
+      <ExperienceSection props={props} />
 
       {props.internships.length > 0 && (
         <InternshipBlock items={props.internships} />
       )}
 
-      {props.optimizedProjects.length > 0 ? (
-        <ListSection title="PROJECTS">
-          <div className="text-list">
-            {props.optimizedProjects.map(
-              (item, index) => (
-                <p key={`optimized-project-${index}`}>
-                  {item}
-                </p>
-              )
-            )}
-          </div>
-        </ListSection>
-      ) : (
-        props.projects.length > 0 && (
-          <ProjectBlock items={props.projects} />
-        )
-      )}
+      <ProjectsSection props={props} />
 
       {props.education.length > 0 && (
         <EducationBlock items={props.education} />

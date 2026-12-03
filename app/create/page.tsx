@@ -154,16 +154,16 @@ const suggestedSkills = [
 ];
 
 const resumeTemplates: ResumeTemplate[] = [
-  { id: "classic", name: "Classic", description: "Clean, traditional and ATS-friendly.", accent: "#a855f7" },
-  { id: "modern", name: "Modern", description: "Minimal layout with strong visual hierarchy.", accent: "#c026d3" },
-  { id: "executive", name: "Executive", description: "Premium structure for experienced professionals.", accent: "#7c3aed" },
-  { id: "minimal", name: "Minimal", description: "Simple, clean and distraction-free.", accent: "#334155" },
-  { id: "professional", name: "Professional", description: "Balanced structure for corporate applications.", accent: "#2563eb" },
-  { id: "tech", name: "Tech", description: "Developer-focused layout for technical careers.", accent: "#22c55e" },
-  { id: "creative", name: "Creative", description: "Modern visual style for creative professionals.", accent: "#f97316" },
-  { id: "student", name: "Student", description: "Designed for students and freshers.", accent: "#06b6d4" },
-  { id: "two-column", name: "Two Column", description: "Compact two-column professional layout.", accent: "#8b5cf6" },
-  { id: "elegant", name: "Elegant", description: "Refined typography with a premium editorial feel.", accent: "#0f766e" },
+  { id: "classic", name: "Classic", description: "Harvard monochrome serif ATS standard.", accent: "#111827" },
+  { id: "modern", name: "Modern", description: "Teal split-overview with crisp hierarchy.", accent: "#0d9488" },
+  { id: "executive", name: "Executive", description: "Navy & gold masthead with competency grid.", accent: "#0f172a" },
+  { id: "minimal", name: "Minimal", description: "Swiss left-label typography grid.", accent: "#475569" },
+  { id: "professional", name: "Professional", description: "Royal blue corporate right-sidebar layout.", accent: "#1d4ed8" },
+  { id: "tech", name: "Tech", description: "Dark terminal masthead + engineering stack.", accent: "#10b981" },
+  { id: "creative", name: "Creative", description: "Coral banner with left highlight rail.", accent: "#ea580c" },
+  { id: "student", name: "Student", description: "Sky academic card grid for freshers.", accent: "#0284c7" },
+  { id: "two-column", name: "Two Column", description: "Slate-indigo full sidebar + main timeline.", accent: "#4f46e5" },
+  { id: "elegant", name: "Elegant", description: "Ivory & burgundy editorial serif.", accent: "#881337" },
 ];
 
 const PROFILE_STORAGE_KEY = "resumeAI_profile";
@@ -239,17 +239,18 @@ function TemplateResumeCanvas({
   const displaySkills = skills.length ? skills.slice(0, 5) : ["React", "JavaScript", "Git"];
 
   const line = (className = "") => <span className={`cv-line ${className}`} />;
+  const compactCls = compact ? "cv-compact" : "";
 
   if (template.id === "two-column") {
     return (
-      <div className={`cv-paper cv-${template.id} ${compact ? "cv-compact" : ""}`} style={{ "--cv-accent": template.accent } as CSSProperties}>
-        <aside className="cv-side">
-          {image ? <img src={image} alt="" className="cv-photo" /> : <span className="cv-photo-placeholder">AM</span>}
+      <div className={`cv-paper cv-two-column ${compactCls}`} style={{ "--cv-accent": template.accent } as CSSProperties}>
+        <aside className="cv-side cv-side-dark">
+          {image ? <img src={image} alt="" className="cv-photo" /> : <span className="cv-photo-placeholder">{displayName.slice(0, 2)}</span>}
           <div className="cv-side-title">CONTACT</div>
-          {line("short")}{line("tiny")}{line("medium")}
+          {line("short")}{line("tiny")}
           <div className="cv-side-title">SKILLS</div>
           {displaySkills.slice(0, 4).map((skill) => <span className="cv-skill" key={skill}>{skill}</span>)}
-          <div className="cv-side-title">EDUCATION</div>
+          <div className="cv-side-title">LANGUAGES</div>
           {line("medium")}{line("short")}
         </aside>
         <div className="cv-main">
@@ -257,48 +258,214 @@ function TemplateResumeCanvas({
           <div className="cv-role">{displayRole}</div>
           <div className="cv-rule" />
           <div className="cv-heading">PROFILE</div>
-          {line("long")}{line("long")}{line("medium")}
+          {line("long")}{line("medium")}
           <div className="cv-heading">EXPERIENCE</div>
           <strong className="cv-entry">{displayCompany}</strong>
           {line("long")}{line("medium")}{line("short")}
-          <div className="cv-heading">PROJECTS</div>
+          <div className="cv-heading">EDUCATION</div>
+          {line("medium")}{line("short")}
+        </div>
+      </div>
+    );
+  }
+
+  if (template.id === "classic") {
+    return (
+      <div className={`cv-paper cv-classic ${compactCls}`} style={{ "--cv-accent": template.accent } as CSSProperties}>
+        <div className="cv-center-head">
+          <h3>{displayName}</h3>
+          <div className="cv-role">{displayRole} · {displayCompany}</div>
+          <div className="cv-contact">email@example.com • +91 00000 00000</div>
+        </div>
+        <div className="cv-double-rule" />
+        <div className="cv-heading">EDUCATION</div>
+        {line("long")}{line("short")}
+        <div className="cv-heading">EXPERIENCE</div>
+        <strong className="cv-entry">{displayCompany}</strong>
+        {line("long")}{line("medium")}{line("short")}
+        <div className="cv-heading">SKILLS</div>
+        <div className="cv-contact">{displaySkills.join("  •  ")}</div>
+      </div>
+    );
+  }
+
+  if (template.id === "modern") {
+    return (
+      <div className={`cv-paper cv-modern ${compactCls}`} style={{ "--cv-accent": template.accent } as CSSProperties}>
+        <header className="cv-modern-head">
+          <h3>{displayName}</h3>
+          <div className="cv-role">{displayRole}</div>
+        </header>
+        <div className="cv-split-2">
+          <div className="cv-soft-card">
+            <div className="cv-heading" style={{ marginTop: 0 }}>PROFILE</div>
+            {line("long")}{line("medium")}{line("short")}
+          </div>
+          <div className="cv-soft-card">
+            <div className="cv-heading" style={{ marginTop: 0 }}>STACK</div>
+            <div className="cv-skill-row">
+              {displaySkills.slice(0, 4).map((skill) => <span className="cv-skill" key={skill}>{skill}</span>)}
+            </div>
+          </div>
+        </div>
+        <div className="cv-heading">EXPERIENCE</div>
+        <strong className="cv-entry">{displayCompany}</strong>
+        {line("long")}{line("medium")}
+      </div>
+    );
+  }
+
+  if (template.id === "executive") {
+    return (
+      <div className={`cv-paper cv-executive ${compactCls}`} style={{ "--cv-accent": template.accent, padding: 0 } as CSSProperties}>
+        <div className="cv-navy-banner">
+          <h3>{displayName}</h3>
+          <div className="cv-role" style={{ color: "#fbbf24" }}>{displayRole}</div>
+        </div>
+        <div className="cv-pad">
+          <div className="cv-heading">CORE COMPETENCIES</div>
+          <div className="cv-grid-3">
+            {displaySkills.slice(0, 6).map((s) => <span key={s} className="cv-exec-cell">▪ {s}</span>)}
+          </div>
+          <div className="cv-heading">LEADERSHIP EXPERIENCE</div>
+          <strong className="cv-entry">{displayCompany}</strong>
           {line("long")}{line("medium")}{line("short")}
         </div>
       </div>
     );
   }
 
-  return (
-    <div className={`cv-paper cv-${template.id} ${compact ? "cv-compact" : ""}`} style={{ "--cv-accent": template.accent } as CSSProperties}>
-      <header className="cv-header">
-        <div>
+  if (template.id === "minimal") {
+    return (
+      <div className={`cv-paper cv-minimal ${compactCls}`} style={{ "--cv-accent": template.accent } as CSSProperties}>
+        <header className="cv-header">
+          <div>
+            <h3 style={{ fontWeight: 400 }}>{displayName}</h3>
+            <div className="cv-role">{displayRole}</div>
+          </div>
+        </header>
+        <div className="cv-contact">{displayCompany} / email@example.com</div>
+        <div className="cv-swiss-row"><span>ABOUT</span><div>{line("long")}{line("medium")}</div></div>
+        <div className="cv-swiss-row"><span>WORK</span><div><strong className="cv-entry">{displayCompany}</strong>{line("long")}{line("short")}</div></div>
+        <div className="cv-swiss-row"><span>SKILLS</span><div>{line("medium")}</div></div>
+      </div>
+    );
+  }
+
+  if (template.id === "professional") {
+    return (
+      <div className={`cv-paper cv-professional ${compactCls}`} style={{ "--cv-accent": template.accent, padding: 0 } as CSSProperties}>
+        <div className="cv-ice-banner">
           <h3>{displayName}</h3>
           <div className="cv-role">{displayRole}</div>
         </div>
-        {template.id === "creative" && <span className="cv-creative-dot" />}
-        {template.id === "student" && <span className="cv-badge">FRESHER</span>}
-        {template.id === "executive" && <span className="cv-exec-mark" />}
-        {template.id === "modern" && image && <img src={image} alt="" className="cv-photo" />}
-      </header>
-
-      {template.id !== "minimal" && <div className="cv-rule" />}
-
-      <div className="cv-contact">{displayCompany} · {displayRole} · email@example.com · +91 00000 00000</div>
-
-      <div className="cv-heading">PROFILE</div>
-      {line("long")}{line("long")}{line("medium")}{line("short")}
-
-      <div className="cv-heading">EXPERIENCE</div>
-      <strong className="cv-entry">{displayCompany}</strong>
-      {line("long")}{line("medium")}{line("medium")}{line("short")}
-
-      <div className="cv-heading">SKILLS</div>
-      <div className="cv-skill-row">
-        {displaySkills.map((skill) => <span className="cv-skill" key={skill}>{skill}</span>)}
+        <div className="cv-right-rail-grid">
+          <div>
+            <div className="cv-heading" style={{ marginTop: 0 }}>EXPERIENCE</div>
+            <strong className="cv-entry">{displayCompany}</strong>
+            {line("long")}{line("medium")}{line("short")}
+            <div className="cv-heading">PROJECTS</div>
+            {line("long")}{line("short")}
+          </div>
+          <div className="cv-right-rail">
+            <div className="cv-heading" style={{ marginTop: 0 }}>SKILLS</div>
+            {displaySkills.slice(0, 4).map((s) => <span className="cv-skill" key={s} style={{ display: "block", marginBottom: 3 }}>{s}</span>)}
+          </div>
+        </div>
       </div>
+    );
+  }
 
-      <div className="cv-heading">EDUCATION</div>
-      {line("long")}{line("medium")}
+  if (template.id === "tech") {
+    return (
+      <div className={`cv-paper cv-tech ${compactCls}`} style={{ "--cv-accent": template.accent } as CSSProperties}>
+        <div className="cv-terminal-box">
+          <div className="cv-dots"><i /><i /><i /></div>
+          <h3>&gt; {displayName}</h3>
+          <div className="cv-role" style={{ color: "#34d399" }}>$ role: {displayRole}</div>
+        </div>
+        <div className="cv-heading">// TECH_STACK</div>
+        <div className="cv-skill-row">
+          {displaySkills.map((skill) => <span className="cv-skill" key={skill}>{skill}</span>)}
+        </div>
+        <div className="cv-heading">// PROJECTS &amp; EXPERIENCE</div>
+        <strong className="cv-entry">{displayCompany}</strong>
+        {line("long")}{line("medium")}
+      </div>
+    );
+  }
+
+  if (template.id === "creative") {
+    return (
+      <div className={`cv-paper cv-creative ${compactCls}`} style={{ "--cv-accent": template.accent, padding: 0 } as CSSProperties}>
+        <div className="cv-coral-banner">
+          <h3>{displayName}</h3>
+          <div className="cv-role" style={{ color: "#ffedd5" }}>{displayRole}</div>
+        </div>
+        <div className="cv-coral-grid">
+          <div className="cv-coral-rail">
+            <div className="cv-heading" style={{ marginTop: 0, color: "#c2410c" }}>TOOLKIT</div>
+            {displaySkills.slice(0, 4).map((s) => <span className="cv-skill" key={s} style={{ display: "block", marginBottom: 3 }}>{s}</span>)}
+          </div>
+          <div className="cv-pad-sm">
+            <div className="cv-heading" style={{ marginTop: 0 }}>STORY</div>
+            {line("long")}{line("medium")}
+            <div className="cv-heading">WORK</div>
+            <strong className="cv-entry">{displayCompany}</strong>
+            {line("long")}{line("short")}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (template.id === "student") {
+    return (
+      <div className={`cv-paper cv-student ${compactCls}`} style={{ "--cv-accent": template.accent, padding: 0 } as CSSProperties}>
+        <div className="cv-sky-banner">
+          <div>
+            <h3>{displayName}</h3>
+            <div className="cv-role">{displayRole}</div>
+          </div>
+          <span className="cv-badge">FRESHER</span>
+        </div>
+        <div className="cv-pad">
+          <div className="cv-edu-box">
+            <div className="cv-heading" style={{ marginTop: 0 }}>EDUCATION</div>
+            {line("long")}{line("short")}
+          </div>
+          <div className="cv-split-2" style={{ marginTop: 8 }}>
+            <div className="cv-box-outline">
+              <div className="cv-heading" style={{ marginTop: 0 }}>PROJECTS</div>
+              {line("long")}{line("short")}
+            </div>
+            <div className="cv-box-outline">
+              <div className="cv-heading" style={{ marginTop: 0 }}>INTERNSHIPS</div>
+              {line("long")}{line("short")}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 10 ELEGANT
+  return (
+    <div className={`cv-paper cv-elegant ${compactCls}`} style={{ "--cv-accent": template.accent, padding: 0 } as CSSProperties}>
+      <div className="cv-ivory-head">
+        <h3>{displayName}</h3>
+        <div className="cv-role" style={{ fontStyle: "italic" }}>{displayRole}</div>
+      </div>
+      <div className="cv-ornament"><span /><b>◆</b><span /></div>
+      <div className="cv-pad">
+        <div className="cv-heading">CAREER CHRONOLOGY</div>
+        <strong className="cv-entry">{displayCompany}</strong>
+        {line("long")}{line("medium")}
+        <div className="cv-heading">EXPERTISE</div>
+        <div className="cv-skill-row">
+          {displaySkills.slice(0, 4).map((s) => <span className="cv-skill" key={s}>{s}</span>)}
+        </div>
+      </div>
     </div>
   );
 }
@@ -1995,19 +2162,53 @@ export default function CreatePage() {
           padding:0;
           background:transparent;
         }
+        .cv-side-dark { background:#1e293b; color:#e2e8f0; }
+        .cv-side-dark .cv-side-title { color:#818cf8; }
+        .cv-side-dark .cv-line { background:#475569; }
+        .cv-side-dark .cv-skill { color:#e2e8f0; }
+        .cv-side-dark .cv-photo-placeholder { background:#4f46e5; color:#fff; }
+        .cv-center-head { text-align:center; }
+        .cv-center-head h3 { font-family:Georgia, serif; letter-spacing:.05em; }
+        .cv-double-rule { height:3px; border-top:1px solid #111; border-bottom:1px solid #111; margin:7px 0; }
+        .cv-modern { border-top:6px solid #0d9488; }
+        .cv-modern-head { border-left:4px solid #0d9488; padding-left:8px; margin-bottom:8px; }
+        .cv-split-2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0; }
+        .cv-soft-card { background:#f0fdfa; border:1px solid #ccfbf1; border-radius:4px; padding:6px; }
+        .cv-navy-banner { background:#0f172a; color:#fff; padding:10px 12px; border-bottom:3px solid #d97706; }
+        .cv-navy-banner h3 { font-family:Georgia, serif; font-size:13px; color:#fff; margin:0; }
+        .cv-pad { padding:10px 12px; }
+        .cv-pad-sm { padding:8px; }
+        .cv-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; }
+        .cv-exec-cell { font-size:4.5px; border-bottom:1px solid #e2e8f0; padding:2px 0; color:#1e293b; }
+        .cv-swiss-row { display:grid; grid-template-columns:36px 1fr; gap:8px; padding:5px 0; border-top:1px solid #e2e8f0; align-items:start; }
+        .cv-swiss-row span:first-child { font-size:4.5px; font-weight:800; color:#64748b; letter-spacing:.08em; }
+        .cv-ice-banner { background:#eff6ff; border-bottom:2px solid #1d4ed8; padding:10px 12px; }
+        .cv-ice-banner h3 { font-size:13px; color:#1e3a8a; margin:0; }
+        .cv-right-rail-grid { display:grid; grid-template-columns:1fr 34%; gap:8px; padding:10px 12px; }
+        .cv-right-rail { background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; padding:6px; }
+        .cv-tech { border-top:4px solid #10b981; }
+        .cv-terminal-box { background:#0f172a; color:#fff; padding:8px 10px; border-radius:6px; margin-bottom:6px; }
+        .cv-terminal-box h3 { font-family:"Courier New", monospace; font-size:12px; margin:4px 0 0; color:#fff; }
+        .cv-dots { display:flex; gap:3px; }
+        .cv-dots i { width:4px; height:4px; border-radius:50%; background:#10b981; display:block; }
+        .cv-tech .cv-skill { border:1px solid #10b981; background:#ecfdf5; color:#065f46; }
+        .cv-coral-banner { background:linear-gradient(135deg,#c2410c,#f97316); color:#fff; padding:10px 12px; }
+        .cv-coral-banner h3 { font-size:13px; color:#fff; margin:0; }
+        .cv-coral-grid { display:grid; grid-template-columns:35% 1fr; min-height:175px; }
+        .cv-coral-rail { background:#fff7ed; border-right:1px solid #fed7aa; padding:8px; }
+        .cv-coral-rail .cv-skill { background:#ea580c; color:#fff; }
+        .cv-sky-banner { background:#f0f9ff; border-bottom:3px solid #0284c7; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; }
+        .cv-sky-banner h3 { font-size:12px; color:#0c4a6e; margin:0; }
+        .cv-edu-box { background:#f8fafc; border-left:3px solid #0284c7; padding:6px; border-radius:3px; }
+        .cv-box-outline { border:1px solid #e2e8f0; border-radius:4px; padding:6px; }
+        .cv-ivory-head { background:#faf5ef; text-align:center; padding:10px 12px 6px; }
+        .cv-ivory-head h3 { font-family:Georgia, serif; font-size:13px; color:#291818; margin:0; }
+        .cv-ornament { display:flex; align-items:center; gap:6px; padding:4px 12px; }
+        .cv-ornament span { flex:1; height:1px; background:#d6c5b8; }
+        .cv-ornament b { font-size:6px; color:#881337; }
         .cv-minimal { box-shadow:none; border:1px solid #eee8f0; }
         .cv-minimal .cv-rule { display:none; }
-        .cv-minimal .cv-contact { border-bottom:1px solid #ddd5df; padding-bottom:8px; }
-        .cv-professional .cv-rule { background:#2563eb; }
-        .cv-tech .cv-rule { background:#22c55e; }
-        .cv-tech .cv-role { color:#16a34a; }
-        .cv-creative { border-top:8px solid #f97316; }
-        .cv-student { border-left:7px solid #06b6d4; }
-        .cv-student .cv-role { color:#0891b2; }
-        .cv-elegant .cv-header h3 { font-family:Georgia, 'Times New Roman', serif; }
-        .cv-elegant .cv-rule { height:1px; background:#0f766e; }
-        .cv-executive .cv-header h3 { letter-spacing:.025em; }
-        .cv-modern .cv-rule { height:4px; background:#c026d3; }
+        .cv-minimal .cv-contact { border-bottom:1px solid #ddd5df; padding-bottom:6px; }
         .cv-compact .cv-header h3,
         .cv-compact .cv-main h3 { font-size:14px; }
         .cv-compact .cv-role { font-size:5px; margin-top:3px; }

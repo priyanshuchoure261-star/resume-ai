@@ -1080,312 +1080,499 @@ export default function ResumePage() {
         }
 
         /* ======================================================
-           01 CLASSIC
+           01 CLASSIC — Harvard / Ivy-League ATS Standard
         ====================================================== */
 
         .template-classic {
-          font-family: Arial, Helvetica, sans-serif;
+          font-family: Georgia, "Times New Roman", serif;
+          color: #111827;
         }
 
-        .template-classic .resume-inner {
-          padding: 54px;
+        .template-classic .classic-shell {
+          padding: 48px 54px;
+        }
+
+        .template-classic .classic-header {
+          text-align: center;
+          margin-bottom: 14px;
+        }
+
+        .template-classic .classic-avatar {
+          margin: 0 auto 10px;
+          display: block;
+          border: 1px solid #d1d5db;
+        }
+
+        .template-classic .classic-header h1 {
+          margin: 0;
+          font-size: 28px;
+          letter-spacing: 0.08em;
+          color: #000;
+        }
+
+        .template-classic .classic-subtitle {
+          margin-top: 5px;
+          font-size: 13px;
+          font-style: italic;
+          color: #374151;
+        }
+
+        .template-classic .classic-contact {
+          margin-top: 8px;
+          font-family: Arial, sans-serif;
+          font-size: 11px;
+          color: #4b5563;
+          line-height: 1.5;
+        }
+
+        .template-classic .classic-double-rule {
+          height: 4px;
+          border-top: 1.5px solid #111;
+          border-bottom: 1px solid #111;
+          margin: 14px 0 24px;
         }
 
         .template-classic .resume-section h3 {
-          color: #211b24;
+          font-family: Georgia, serif;
+          font-size: 12px;
+          letter-spacing: 0.14em;
+          color: #000;
+          border-bottom: 1px solid #111;
+          padding-bottom: 4px;
+          margin-bottom: 10px;
         }
 
-        .template-classic
-          .resume-section
-          h3::after {
-          content: "";
-          display: block;
-          width: 42px;
-          height: 2px;
-          background: #222;
-          margin-top: 6px;
+        .template-classic .classic-inline-skills {
+          font-family: Arial, sans-serif;
+          font-size: 12.5px;
+          color: #1f2937;
+          line-height: 1.7;
         }
 
         /* ======================================================
-           02 MODERN
+           02 MODERN — Contemporary Teal Split-Overview
         ====================================================== */
 
         .template-modern {
-          font-family: Arial, Helvetica, sans-serif;
-          border-top: 12px solid #a21caf;
+          font-family: "Inter", Arial, Helvetica, sans-serif;
+          border-top: 10px solid #0d9488;
         }
 
-        .template-modern .resume-inner {
-          padding: 50px;
+        .template-modern .modern-shell {
+          padding: 44px 48px;
         }
 
         .template-modern .modern-header {
-          padding-bottom: 28px;
-          border-bottom: 5px solid #a21caf;
+          border-left: 6px solid #0d9488;
+          padding-left: 18px;
+          padding-bottom: 18px;
+          border-bottom: 1px solid #e2e8f0;
         }
 
         .template-modern .identity h2 {
-          font-size: 42px;
+          font-size: 36px;
           letter-spacing: -0.04em;
+          color: #0f172a;
+        }
+
+        .template-modern .identity p {
+          color: #0d9488;
+          font-weight: 700;
+        }
+
+        .template-modern .modern-overview-grid {
+          display: grid;
+          grid-template-columns: 1.15fr 0.85fr;
+          gap: 20px;
+          margin: 22px 0 26px;
+        }
+
+        .template-modern .modern-summary-box,
+        .template-modern .modern-skills-box {
+          background: #f0fdfa;
+          border: 1px solid #ccfbf1;
+          border-radius: 10px;
+          padding: 16px;
+          margin-bottom: 0;
         }
 
         .template-modern .resume-section h3 {
-          color: #a21caf;
+          color: #0f766e;
+          font-size: 11px;
+          letter-spacing: 0.16em;
         }
 
         .template-modern .skills-grid span {
           border-radius: 6px;
+          background: #ffffff;
+          border-color: #99f6e4;
+          color: #115e59;
+          font-weight: 600;
+        }
+
+        .template-modern .timeline-item {
+          padding-left: 14px;
+          border-left: 2px solid #99f6e4;
         }
 
         /* ======================================================
-           03 EXECUTIVE
+           03 EXECUTIVE — Wall Street Navy & Gold
         ====================================================== */
 
         .template-executive {
-          font-family: Georgia,
-            "Times New Roman", serif;
+          font-family: Georgia, "Times New Roman", serif;
+        }
+
+        .template-executive .executive-masthead {
+          background: #0f172a;
+          color: #ffffff;
+          padding: 36px 52px;
+          border-bottom: 4px solid #d97706;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 24px;
+        }
+
+        .template-executive .executive-masthead-left {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+        }
+
+        .template-executive .executive-masthead h2 {
+          margin: 0;
+          font-size: 32px;
+          letter-spacing: 0.03em;
+          color: #ffffff;
+        }
+
+        .template-executive .executive-masthead p {
+          margin: 5px 0 0;
+          color: #fbbf24;
+          font-family: Arial, sans-serif;
+          font-size: 13px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+
+        .template-executive .executive-masthead small {
+          display: block;
+          margin-top: 4px;
+          color: #94a3b8;
+          font-family: Arial, sans-serif;
+          font-size: 11px;
+        }
+
+        .template-executive .executive-masthead-contact {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 4px;
+          font-family: Arial, sans-serif;
+          font-size: 11px;
+          color: #cbd5e1;
+          text-align: right;
         }
 
         .template-executive .resume-inner {
-          padding: 62px;
-        }
-
-        .template-executive
-          .executive-header {
-          text-align: center;
-          padding-bottom: 25px;
-          border-bottom: 2px solid #201b22;
-        }
-
-        .template-executive
-          .executive-header
-          .identity {
-          display: block;
-        }
-
-        .template-executive
-          .executive-header
-          .identity
-          h2 {
-          font-size: 38px;
-        }
-
-        .template-executive
-          .executive-header
-          .contact-info {
-          margin: 15px auto 0;
-          flex-direction: row;
-          flex-wrap: wrap;
-          justify-content: center;
-          align-items: center;
-          max-width: 100%;
+          padding: 42px 52px;
         }
 
         .template-executive .resume-section h3 {
           font-family: Arial, sans-serif;
-          font-size: 10px;
-          color: #7c1d91;
-          letter-spacing: 0.2em;
+          font-size: 11px;
+          color: #0f172a;
+          letter-spacing: 0.18em;
+          border-bottom: 2px solid #d97706;
+          padding-bottom: 5px;
         }
 
-        .template-executive .skills-grid span {
-          border: 0;
-          border-bottom: 1px solid #d7d0d9;
-          border-radius: 0;
-          padding: 5px 0;
-          width: 31%;
+        .template-executive .executive-competency-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 8px 16px;
+          font-family: Arial, sans-serif;
+          font-size: 12px;
+          color: #1e293b;
+        }
+
+        .template-executive .executive-competency-cell {
+          padding: 4px 0;
+          border-bottom: 1px solid #e2e8f0;
+          font-weight: 600;
         }
 
         /* ======================================================
-           04 MINIMAL
+           04 MINIMAL — Swiss Typography Grid (Left-Label Rail)
         ====================================================== */
 
         .template-minimal {
-          font-family: Arial, sans-serif;
+          font-family: "Helvetica Neue", Arial, sans-serif;
+          color: #0f172a;
         }
 
-        .template-minimal .resume-inner {
-          padding: 66px;
+        .template-minimal .swiss-shell {
+          padding: 58px 54px;
         }
 
-        .template-minimal
-          .minimal-header {
-          padding-bottom: 35px;
+        .template-minimal .minimal-header {
+          padding-bottom: 22px;
+          border-bottom: 1.5px solid #0f172a;
+          margin-bottom: 26px;
         }
 
-        .template-minimal
-          .minimal-header
-          .identity {
-          display: block;
+        .template-minimal .minimal-header .identity h2 {
+          font-size: 38px;
+          font-weight: 400;
+          letter-spacing: -0.03em;
+          color: #0f172a;
         }
 
-        .template-minimal
-          .minimal-header
-          .identity
-          h2 {
-          font-size: 42px;
-          font-weight: 500;
+        .template-minimal .minimal-header .identity p {
+          color: #475569;
+          font-size: 14px;
         }
 
-        .template-minimal
-          .minimal-header
-          .contact-info {
-          margin-top: 18px;
-          align-items: flex-start;
-          flex-direction: row;
-          flex-wrap: wrap;
-          gap: 6px 18px;
-          max-width: 100%;
+        .template-minimal .minimal-contact-line {
+          margin-top: 12px;
+          font-size: 11px;
+          color: #64748b;
+          letter-spacing: 0.02em;
         }
 
-        .template-minimal .resume-divider {
-          background: #1e1820;
+        .template-minimal .swiss-rows {
+          display: flex;
+          flex-direction: column;
+          gap: 22px;
         }
 
-        .template-minimal .resume-section {
-          margin-bottom: 31px;
+        .template-minimal .swiss-row {
+          display: grid;
+          grid-template-columns: 135px minmax(0, 1fr);
+          gap: 24px;
+          align-items: start;
+          padding-bottom: 18px;
+          border-bottom: 1px solid #e2e8f0;
         }
 
-        .template-minimal .resume-section h3 {
-          color: #777;
+        .template-minimal .swiss-row:last-child {
+          border-bottom: 0;
+        }
+
+        .template-minimal .swiss-label {
           font-size: 10px;
-          letter-spacing: 0.22em;
+          font-weight: 800;
+          letter-spacing: 0.18em;
+          color: #64748b;
+          padding-top: 3px;
+        }
+
+        .template-minimal .swiss-content .resume-section {
+          margin-bottom: 0;
+        }
+
+        .template-minimal .swiss-content .resume-section h3 {
+          display: none;
+        }
+
+        .template-minimal .swiss-p {
+          margin: 0;
+          color: #334155;
+          line-height: 1.7;
+          font-size: 13px;
         }
 
         .template-minimal .skills-grid span {
           border: 0;
-          border-bottom: 1px solid #bbb;
-          padding: 4px 0;
+          border-bottom: 1px solid #94a3b8;
+          padding: 3px 0;
+          margin-right: 10px;
           border-radius: 0;
+          color: #1e293b;
         }
 
         /* ======================================================
-           05 PROFESSIONAL
+           05 PROFESSIONAL — Corporate Royal Blue Right-Sidebar
         ====================================================== */
 
         .template-professional {
           font-family: Arial, sans-serif;
         }
 
-        .template-professional
-          .professional-header {
-          background: #f4eff6;
-          padding: 34px 52px;
-          margin-bottom: 30px;
+        .template-professional .professional-header {
+          background: #eff6ff;
+          border-bottom: 4px solid #1d4ed8;
+          padding: 34px 48px;
         }
 
-        .template-professional
-          .professional-header
-          .resume-header {
-          align-items: center;
+        .template-professional .professional-header .identity h2 {
+          color: #1e3a8a;
         }
 
-        .template-professional
-          .resume-section
-          h3 {
-          color: #7c1d91;
-          border-bottom: 1px solid #ddd4e0;
-          padding-bottom: 7px;
+        .template-professional .professional-header .identity p {
+          color: #1d4ed8;
+          font-weight: 700;
         }
 
-        .template-professional
-          .professional-columns {
+        .template-professional .resume-inner {
+          padding: 34px 48px;
+        }
+
+        .template-professional .professional-columns {
           display: grid;
-          grid-template-columns:
-            minmax(0, 1fr) 220px;
-          gap: 32px;
+          grid-template-columns: minmax(0, 1fr) 235px;
+          gap: 30px;
+          align-items: start;
         }
 
-        .template-professional
-          .professional-side {
-          border-left: 1px solid #ddd4e0;
-          padding-left: 22px;
+        .template-professional .professional-side {
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 10px;
+          padding: 18px;
         }
 
-        .template-professional
-          .timeline-item {
-          padding-left: 15px;
-          border-left: 3px solid #d946ef;
+        .template-professional .resume-section h3 {
+          color: #1d4ed8;
+          border-bottom: 1.5px solid #bfdbfe;
+          padding-bottom: 6px;
+        }
+
+        .template-professional .timeline-item {
+          padding-left: 14px;
+          border-left: 3px solid #3b82f6;
+        }
+
+        .template-professional .skills-grid span {
+          background: #ffffff;
+          border-color: #bfdbfe;
+          color: #1e40af;
+          font-size: 11px;
         }
 
         /* ======================================================
-           06 TECH
+           06 TECH — Silicon Valley Dark Terminal + Emerald
         ====================================================== */
 
         .template-tech {
-          font-family: "Courier New", monospace;
-          background: #fbfbfc;
-          border-top: 8px solid #151018;
+          font-family: Arial, sans-serif;
+          background: #ffffff;
+          border-top: 6px solid #10b981;
         }
 
-        .template-tech .resume-inner {
-          padding: 48px;
+        .template-tech .tech-shell {
+          padding: 40px 46px;
         }
 
         .template-tech .tech-header {
-          background: #151018;
+          background: #0f172a;
           color: white;
-          padding: 28px;
-          margin-bottom: 30px;
+          border-radius: 10px;
+          overflow: hidden;
+          margin-bottom: 26px;
         }
 
-        .template-tech .tech-header .identity {
-          display: block;
+        .template-tech .tech-terminal-dots {
+          background: #1e293b;
+          padding: 8px 16px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
         }
 
-        .template-tech
-          .tech-header
-          .identity
-          h2 {
+        .template-tech .tech-terminal-dots span {
+          width: 9px;
+          height: 9px;
+          border-radius: 50%;
+          background: #ef4444;
+          display: inline-block;
+        }
+
+        .template-tech .tech-terminal-dots span:nth-child(2) {
+          background: #f59e0b;
+        }
+
+        .template-tech .tech-terminal-dots span:nth-child(3) {
+          background: #10b981;
+        }
+
+        .template-tech .tech-terminal-dots small {
+          margin-left: 8px;
+          color: #94a3b8;
           font-family: "Courier New", monospace;
-          color: white;
-          font-size: 31px;
+          font-size: 11px;
         }
 
-        .template-tech
-          .tech-header
-          .identity
-          h2::before {
+        .template-tech .tech-header-body {
+          padding: 22px 24px;
+        }
+
+        .template-tech .tech-header .identity h2 {
+          font-family: "Courier New", monospace;
+          color: #ffffff;
+          font-size: 28px;
+        }
+
+        .template-tech .tech-header .identity h2::before {
           content: "> ";
-          color: #e879f9;
+          color: #10b981;
         }
 
-        .template-tech
-          .tech-header
-          .identity
-          p {
-          color: #d8cadc;
+        .template-tech .tech-header .identity p {
+          font-family: "Courier New", monospace;
+          color: #34d399;
+          font-size: 13px;
         }
 
-        .template-tech
-          .tech-header
-          .contact-info {
-          margin-top: 16px;
+        .template-tech .tech-header .identity small {
+          font-family: "Courier New", monospace;
+          color: #94a3b8;
+        }
+
+        .template-tech .tech-header .contact-info {
+          margin-top: 14px;
           flex-direction: row;
           flex-wrap: wrap;
           align-items: flex-start;
-          color: #ddd;
           max-width: 100%;
-          gap: 6px 16px;
+          gap: 6px 10px;
+        }
+
+        .template-tech .tech-contact-pill {
+          background: rgba(16, 185, 129, 0.14);
+          border: 1px solid rgba(16, 185, 129, 0.35);
+          color: #a7f3d0;
+          padding: 3px 8px;
+          border-radius: 4px;
+          font-family: "Courier New", monospace;
+          font-size: 10.5px;
         }
 
         .template-tech .resume-section h3 {
-          font-family: Arial, sans-serif;
-          color: #a21caf;
+          font-family: "Courier New", monospace;
+          color: #047857;
+          font-size: 13px;
+          letter-spacing: 0.06em;
         }
 
         .template-tech .skills-grid span {
-          border: 1px solid #a21caf;
-          border-radius: 3px;
+          border: 1px solid #10b981;
+          background: #ecfdf5;
+          color: #065f46;
+          border-radius: 4px;
           font-family: "Courier New", monospace;
+          font-weight: 700;
         }
 
-        .template-tech .resume-divider {
-          background: #a21caf;
+        .template-tech .timeline-item {
+          border-left: 2px solid #a7f3d0;
+          padding-left: 12px;
         }
 
         /* ======================================================
-           07 CREATIVE
+           07 CREATIVE — Warm Coral Asymmetric Editorial
         ====================================================== */
 
         .template-creative {
@@ -1393,94 +1580,77 @@ export default function ResumePage() {
         }
 
         .template-creative .creative-top {
-          background:
-            linear-gradient(
-              135deg,
-              #24102d,
-              #8b1fa1
-            );
+          background: linear-gradient(135deg, #c2410c, #f97316);
           color: white;
-          padding: 48px 52px;
-          position: relative;
-          overflow: hidden;
+          padding: 36px 46px;
         }
 
-        .template-creative
-          .creative-top::after {
-          content: "";
-          position: absolute;
-          width: 230px;
-          height: 230px;
-          right: -70px;
-          top: -90px;
-          border-radius: 50%;
-          background: rgba(
-            255,
-            255,
-            255,
-            0.12
-          );
+        .template-creative .creative-top-inner {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 24px;
         }
 
-        .template-creative
-          .creative-top
-          .identity {
-          position: relative;
-          z-index: 2;
-          display: block;
-        }
-
-        .template-creative
-          .creative-top
-          .identity
-          h2 {
+        .template-creative .creative-top .identity h2 {
           color: white;
-          font-size: 42px;
+          font-size: 36px;
+          margin: 0;
         }
 
-        .template-creative
-          .creative-top
-          .identity
-          p {
-          color: #f2dff5;
+        .template-creative .creative-top .identity p {
+          color: #ffedd5;
+          font-weight: 700;
         }
 
-        .template-creative
-          .creative-top
-          .contact-info {
-          margin-top: 18px;
-          position: relative;
-          z-index: 2;
-          align-items: flex-start;
-          text-align: left;
-          flex-direction: row;
-          flex-wrap: wrap;
-          max-width: 100%;
+        .template-creative .creative-top .identity small {
+          color: #fed7aa;
+        }
+
+        .template-creative .creative-contact-card {
+          background: rgba(255, 255, 255, 0.16);
+          border: 1px solid rgba(255, 255, 255, 0.25);
+          border-radius: 10px;
+          padding: 12px 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          font-size: 11px;
           color: #fff;
-          gap: 6px 15px;
+          max-width: 240px;
+          overflow-wrap: anywhere;
         }
 
-        .template-creative
-          .creative-content {
-          padding: 45px 52px;
+        .template-creative .creative-body-grid {
+          display: grid;
+          grid-template-columns: 240px minmax(0, 1fr);
+          min-height: 920px;
         }
 
-        .template-creative
-          .resume-section
-          h3 {
-          color: #a21caf;
+        .template-creative .creative-left-rail {
+          background: #fff7ed;
+          border-right: 1px solid #fed7aa;
+          padding: 34px 24px;
         }
 
-        .template-creative
-          .skills-grid
-          span {
-          background: #211526;
+        .template-creative .creative-right-story {
+          padding: 34px 40px;
+        }
+
+        .template-creative .resume-section h3 {
+          color: #c2410c;
+          letter-spacing: 0.14em;
+        }
+
+        .template-creative .skills-grid span {
+          background: #ea580c;
           color: white;
-          border-color: #211526;
+          border-color: #ea580c;
+          font-size: 11px;
         }
 
         /* ======================================================
-           08 STUDENT
+           08 STUDENT — Sky-Blue Campus & Fresher Card Grid
         ====================================================== */
 
         .template-student {
@@ -1488,48 +1658,77 @@ export default function ResumePage() {
         }
 
         .template-student .student-header {
-          padding: 42px;
-          background: #f8f2fa;
-          border-bottom: 5px solid #a21caf;
+          padding: 36px 48px;
+          background: #f0f9ff;
+          border-bottom: 5px solid #0284c7;
         }
 
-        .template-student
-          .student-header
-          .resume-header {
-          align-items: center;
+        .template-student .student-header .identity h2 {
+          color: #0c4a6e;
+          font-size: 32px;
         }
 
-        .template-student
-          .identity
-          h2 {
-          font-size: 34px;
+        .template-student .student-header .identity p {
+          color: #0284c7;
+          font-weight: 700;
         }
 
-        .template-student
-          .resume-section
-          h3 {
-          color: #a21caf;
-          border-bottom: 2px solid #eee;
+        .template-student .resume-inner {
+          padding: 36px 48px;
+        }
+
+        .template-student .student-edu-highlight {
+          background: #f8fafc;
+          border: 1px solid #bae6fd;
+          border-left: 5px solid #0284c7;
+          border-radius: 10px;
+          padding: 18px 20px;
+          margin-bottom: 24px;
+        }
+
+        .template-student .student-edu-highlight .resume-section {
+          margin-bottom: 0;
+        }
+
+        .template-student .student-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 24px;
+          margin-bottom: 20px;
+        }
+
+        .template-student .student-col-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 10px;
+          padding: 18px;
+        }
+
+        .template-student .resume-section h3 {
+          color: #0369a1;
+          border-bottom: 2px solid #e0f2fe;
           padding-bottom: 6px;
         }
 
-        .template-student
-          .student-grid {
-          display: grid;
-          grid-template-columns:
-            1fr 1fr;
-          gap: 30px;
+        .template-student .student-bottom-band {
+          background: #f0f9ff;
+          border-radius: 10px;
+          padding: 18px 20px;
         }
 
-        .template-student
-          .skills-grid
-          span {
-          background: #f7effa;
-          border-color: #e7c9ef;
+        .template-student .student-bottom-band .resume-section:last-child {
+          margin-bottom: 0;
+        }
+
+        .template-student .skills-grid span {
+          background: #ffffff;
+          border-color: #7dd3fc;
+          color: #0369a1;
+          font-weight: 600;
         }
 
         /* ======================================================
-           09 TWO COLUMN
+           09 TWO COLUMN — Deep Slate-Indigo Dark Sidebar
         ====================================================== */
 
         .template-two-column {
@@ -1538,30 +1737,25 @@ export default function ResumePage() {
 
         .two-column-shell {
           display: grid;
-          grid-template-columns: 250px minmax(0, 1fr);
+          grid-template-columns: 245px minmax(0, 1fr);
           min-height: 1120px;
         }
 
         .template-sidebar {
-          background:
-            linear-gradient(
-              180deg,
-              #211526,
-              #120b17
-            );
+          background: linear-gradient(180deg, #1e293b, #0f172a);
           color: white;
-          padding: 45px 28px;
+          padding: 42px 26px;
         }
 
         .sidebar-avatar {
-          width: 82px;
-          height: 82px;
-          border-radius: 50%;
-          background: #d946ef;
+          width: 78px;
+          height: 78px;
+          border-radius: 16px;
+          background: #4f46e5;
           display: grid;
           place-items: center;
           overflow: hidden;
-          margin-bottom: 18px;
+          margin-bottom: 16px;
         }
 
         .sidebar-avatar img {
@@ -1571,92 +1765,101 @@ export default function ResumePage() {
         }
 
         .sidebar-avatar span {
-          font-size: 30px;
+          font-size: 26px;
           font-weight: 800;
         }
 
         .template-sidebar h2 {
-          font-size: 24px;
+          font-size: 22px;
           margin: 0;
         }
 
         .sidebar-role {
-          color: #d9bfe0;
+          color: #a5b4fc;
           font-size: 12px;
           line-height: 1.5;
+          margin-top: 4px;
         }
 
         .sidebar-block {
-          margin-top: 28px;
+          margin-top: 24px;
           display: flex;
           flex-direction: column;
-          gap: 8px;
+          gap: 7px;
         }
 
         .sidebar-block b {
           font-size: 9px;
           letter-spacing: 0.16em;
-          color: #e879f9;
+          color: #818cf8;
           margin-bottom: 3px;
         }
 
         .sidebar-block span {
-          font-size: 10px;
+          font-size: 10.5px;
           line-height: 1.45;
+          color: #e2e8f0;
           overflow-wrap: anywhere;
         }
 
-        .template-main {
-          padding: 48px 42px;
+        .sidebar-tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 5px;
         }
 
-        .template-main
-          .resume-section
-          h3 {
-          color: #7c1d91;
+        .sidebar-tag {
+          background: rgba(99, 102, 241, 0.25);
+          border: 1px solid rgba(129, 140, 248, 0.35);
+          padding: 3px 7px;
+          border-radius: 5px;
+          font-size: 10px !important;
+        }
+
+        .template-main {
+          padding: 44px 40px;
+        }
+
+        .template-main .resume-section h3 {
+          color: #4338ca;
+          border-bottom: 1.5px solid #e0e7ff;
+          padding-bottom: 5px;
         }
 
         /* ======================================================
-           10 ELEGANT
+           10 ELEGANT — Luxury Ivory & Burgundy Editorial Serif
         ====================================================== */
 
         .template-elegant {
-          font-family: Georgia,
-            "Times New Roman", serif;
+          font-family: Georgia, "Times New Roman", serif;
+          background: #fffdfb;
         }
 
-        .template-elegant
-          .elegant-header {
+        .template-elegant .elegant-header {
+          background: #faf5ef;
           text-align: center;
-          padding: 58px 60px 35px;
+          padding: 48px 54px 30px;
         }
 
-        .template-elegant
-          .elegant-header
-          .identity {
+        .template-elegant .elegant-header .identity {
           display: block;
         }
 
-        .template-elegant
-          .elegant-header
-          .identity
-          h2 {
-          font-size: 42px;
+        .template-elegant .elegant-header .identity h2 {
+          font-size: 38px;
           font-weight: 500;
-          letter-spacing: 0.04em;
+          letter-spacing: 0.06em;
+          color: #291818;
         }
 
-        .template-elegant
-          .elegant-header
-          .identity
-          p {
+        .template-elegant .elegant-header .identity p {
           font-style: italic;
+          color: #881337;
+          font-size: 15px;
         }
 
-        .template-elegant
-          .elegant-header
-          .contact-info {
-          margin: 15px auto 0;
+        .template-elegant .elegant-header .contact-info {
+          margin: 14px auto 0;
           align-items: center;
           text-align: center;
           flex-direction: row;
@@ -1664,40 +1867,63 @@ export default function ResumePage() {
           flex-wrap: wrap;
           max-width: 100%;
           gap: 5px 14px;
+          font-family: Arial, sans-serif;
+          color: #57534e;
         }
 
-        .template-elegant
-          .elegant-divider {
-          width: 80%;
-          height: 2px;
-          background: #211b22;
-          margin: 0 auto 35px;
+        .template-elegant .elegant-ornament-rule {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 0 54px;
+          margin: 18px 0 28px;
         }
 
-        .template-elegant
-          .elegant-content {
-          padding: 0 60px 60px;
+        .template-elegant .elegant-ornament-rule span {
+          flex: 1;
+          height: 1px;
+          background: #d6c5b8;
         }
 
-        .template-elegant
-          .resume-section
-          h3 {
-          text-align: center;
-          font-weight: 500;
-          letter-spacing: 0.2em;
+        .template-elegant .elegant-ornament-rule b {
+          color: #881337;
+          font-size: 12px;
         }
 
-        .template-elegant
-          .skills-grid {
-          justify-content: center;
+        .template-elegant .elegant-content {
+          padding: 0 54px 52px;
         }
 
-        .template-elegant
-          .skills-grid
-          span {
-          border: 0;
-          padding: 5px 9px;
+        .template-elegant .elegant-quote {
           font-style: italic;
+          text-align: center;
+          color: #44403c;
+          max-width: 640px;
+          margin: 0 auto;
+        }
+
+        .template-elegant .resume-section h3 {
+          color: #881337;
+          font-weight: 600;
+          letter-spacing: 0.18em;
+          border-bottom: 1px solid #eadfd6;
+          padding-bottom: 5px;
+        }
+
+        .template-elegant .elegant-two-col {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 28px;
+          margin-top: 8px;
+        }
+
+        .template-elegant .skills-grid span {
+          border: 0;
+          border-bottom: 1px solid #d6c5b8;
+          border-radius: 0;
+          padding: 4px 6px;
+          font-style: italic;
+          color: #44403c;
         }
 
         /* SIDE PANEL */
@@ -1871,8 +2097,19 @@ export default function ResumePage() {
           }
 
           .professional-columns,
-          .student-grid {
+          .student-grid,
+          .modern-overview-grid,
+          .creative-body-grid,
+          .elegant-two-col,
+          .swiss-row,
+          .executive-competency-grid {
             grid-template-columns: 1fr;
+          }
+
+          .creative-top-inner,
+          .executive-masthead {
+            flex-direction: column;
+            align-items: flex-start;
           }
 
           .professional-side {
@@ -2004,8 +2241,16 @@ export default function ResumePage() {
           }
 
           .creative-top,
+          .creative-left-rail,
           .student-header,
+          .student-edu-highlight,
+          .student-bottom-band,
           .professional-header,
+          .professional-side,
+          .executive-masthead,
+          .elegant-header,
+          .modern-summary-box,
+          .modern-skills-box,
           .tech-header {
             print-color-adjust: exact;
             -webkit-print-color-adjust: exact;

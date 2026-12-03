@@ -4,12 +4,19 @@ import type { TemplateProps } from "../types";
 import {
   StandardHeader,
   ListSection,
-  ExperienceBlock,
+  ExperienceSection,
+  ProjectsSection,
+  InternshipBlock,
+  EducationBlock,
   SimpleListBlock,
   CertificationBlock,
-  RestSections,
 } from "../ResumeBlocks";
 
+/**
+ * 05 PROFESSIONAL — Corporate Royal Blue Right-Sidebar Layout
+ * Ice-blue top header strip, Left Main Content (65%), Shaded Right Sidebar (35%)
+ * housing Skills, Education, Strengths, Languages & Certifications.
+ */
 export default function ProfessionalTemplate(props: TemplateProps) {
   return (
     <div>
@@ -19,21 +26,29 @@ export default function ProfessionalTemplate(props: TemplateProps) {
 
       <div className="resume-inner">
         <div className="professional-columns">
-          <div>
+          <div className="professional-main">
             {props.summary && (
               <ListSection title="PROFESSIONAL SUMMARY">
                 <p>{props.summary}</p>
               </ListSection>
             )}
 
-            {props.experience.length > 0 && (
-              <ExperienceBlock items={props.experience} />
+            <ExperienceSection props={props} />
+
+            {props.internships.length > 0 && (
+              <InternshipBlock items={props.internships} />
+            )}
+
+            <ProjectsSection props={props} />
+
+            {props.achievements.length > 0 && (
+              <SimpleListBlock title="KEY ACHIEVEMENTS" items={props.achievements} />
             )}
           </div>
 
-          <div className="professional-side">
+          <aside className="professional-side">
             {props.skills.length > 0 && (
-              <ListSection title="SKILLS">
+              <ListSection title="TECHNICAL SKILLS">
                 <div className="skills-grid">
                   {props.skills.map((skill) => (
                     <span key={skill}>{skill}</span>
@@ -42,40 +57,22 @@ export default function ProfessionalTemplate(props: TemplateProps) {
               </ListSection>
             )}
 
+            {props.education.length > 0 && (
+              <EducationBlock items={props.education} />
+            )}
+
             {props.softSkills.length > 0 && (
-              <ListSection title="STRENGTHS">
-                <div className="text-list">
-                  {props.softSkills.map((item) => (
-                    <p key={item}>• {item}</p>
-                  ))}
-                </div>
-              </ListSection>
+              <SimpleListBlock title="STRENGTHS" items={props.softSkills} />
             )}
 
             {props.languages.length > 0 && (
-              <SimpleListBlock
-                title="LANGUAGES"
-                items={props.languages}
-              />
+              <SimpleListBlock title="LANGUAGES" items={props.languages} />
             )}
 
             {props.certifications.length > 0 && (
               <CertificationBlock items={props.certifications} />
             )}
-          </div>
-        </div>
-
-        <div style={{ marginTop: 25 }}>
-          <RestSections
-            {...props}
-            skipExperience
-            skipSkills
-          />
-        </div>
-
-        <div className="truth-note">
-          ResumeAI only uses information provided by the
-          candidate. Missing information is not fabricated.
+          </aside>
         </div>
       </div>
     </div>
