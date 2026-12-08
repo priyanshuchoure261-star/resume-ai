@@ -7,9 +7,9 @@ export async function POST(req: NextRequest) {
   try {
     const body: MinimalProfileInput = await req.json();
 
-    if (!body.fullName || !body.targetRole) {
+    if (!body.fullName || !body.fullName.trim()) {
       return NextResponse.json(
-        { error: "Full name and target role are required." },
+        { error: "Full name is required." },
         { status: 400 }
       );
     }

@@ -547,21 +547,30 @@ export default function CreatePage() {
   const [showAllTemplates, setShowAllTemplates] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Smart Auto-Draft (Minimal Input Mode)
+  // Smart Auto-Draft (Minimal Input Mode — Skill-Locked & Supports General Resume)
   const [showAutoDraftModal, setShowAutoDraftModal] = useState(false);
   const [isAutoDrafting, setIsAutoDrafting] = useState(false);
+  const [autoDraftMode, setAutoDraftMode] = useState<"general" | "targeted">("general");
   const [autoDraftName, setAutoDraftName] = useState("");
+  const [autoDraftEmail, setAutoDraftEmail] = useState("");
+  const [autoDraftPhone, setAutoDraftPhone] = useState("");
+  const [autoDraftLocation, setAutoDraftLocation] = useState("");
   const [autoDraftRole, setAutoDraftRole] = useState("");
-  const [autoDraftLevel, setAutoDraftLevel] = useState<"Intern / Fresher" | "Junior (1-3 yrs)" | "Mid-Senior (3-6 yrs)" | "Lead / Staff (7+ yrs)">("Mid-Senior (3-6 yrs)");
+  const [autoDraftLevel, setAutoDraftLevel] = useState<"Intern / Fresher" | "Junior (1-3 yrs)" | "Mid-Senior (3-6 yrs)" | "Lead / Staff (7+ yrs)">("Intern / Fresher");
   const [autoDraftCompany, setAutoDraftCompany] = useState("");
   const [autoDraftSkills, setAutoDraftSkills] = useState("");
   const [autoDraftCompanies, setAutoDraftCompanies] = useState("");
+  const [autoDraftProjects, setAutoDraftProjects] = useState("");
   const [autoDraftDegree, setAutoDraftDegree] = useState("");
   const [autoDraftCollege, setAutoDraftCollege] = useState("");
 
   const handleRunAutoDraft = async () => {
-    if (!autoDraftName.trim() || !autoDraftRole.trim()) {
-      alert("Please provide your Full Name and Target Role.");
+    if (!autoDraftName.trim()) {
+      alert("Please enter your Full Name.");
+      return;
+    }
+    if (!autoDraftSkills.trim() && !autoDraftDegree.trim()) {
+      alert("Please enter your Real Skills or Degree/College so AI can draft strictly from your profile.");
       return;
     }
 
@@ -574,38 +583,50 @@ export default function CreatePage() {
         .map((line) => {
           const parts = line.split("-");
           return {
-            company: parts[0]?.trim() || "Technology Company",
-            role: parts[1]?.trim() || autoDraftRole,
-            duration: parts[2]?.trim() || "2023 - Present",
+            company: parts[0]?.trim() || "Organization",
+            role: parts[1]?.trim() || autoDraftRole || "Team Member",
+            duration: parts[2]?.trim() || "",
           };
         });
 
-      const educationList = autoDraftDegree
-        ? [
-            {
-              degree: autoDraftDegree,
-              institution: autoDraftCollege || "University Institute of Technology",
-              year: "2024",
-            },
-          ]
-        : [];
+      const projectsList = autoDraftProjects
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((title) => ({
+          title,
+          techStack: autoDraftSkills,
+        }));
+
+      const educationList =
+        autoDraftDegree.trim() || autoDraftCollege.trim()
+          ? [
+              {
+                degree: autoDraftDegree.trim() || "Degree / Program",
+                institution: autoDraftCollege.trim() || "College / University",
+                year: "",
+              },
+            ]
+          : [];
 
       const res = await fetch("/api/ai/auto-generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          fullName: autoDraftName,
-          email: email || `${autoDraftName.toLowerCase().replace(/\s+/g, ".")}@example.com`,
-          phone: phone || "+1 (555) 019-2834",
-          location: location || "San Francisco, CA / Remote",
+          fullName: autoDraftName.trim(),
+          email: autoDraftEmail.trim() || email.trim() || `${autoDraftName.trim().toLowerCase().replace(/\s+/g, ".")}@email.com`,
+          phone: autoDraftPhone.trim() || phone.trim(),
+          location: autoDraftLocation.trim() || location.trim(),
           linkedin: linkedin,
           github: github,
-          targetRole: autoDraftRole,
+          resumeType: autoDraftMode,
+          targetRole: autoDraftMode === "general" ? "" : autoDraftRole.trim(),
           targetLevel: autoDraftLevel,
-          targetCompany: autoDraftCompany,
-          skills: autoDraftSkills,
+          targetCompany: autoDraftMode === "general" ? "" : autoDraftCompany.trim(),
+          skills: autoDraftSkills.trim(),
           workHistory: workHistory.length > 0 ? workHistory : undefined,
           education: educationList.length > 0 ? educationList : undefined,
+          projects: projectsList.length > 0 ? projectsList : undefined,
         }),
       });
 
@@ -616,21 +637,30 @@ export default function CreatePage() {
         if (gen.email) setEmail(gen.email);
         if (gen.phone) setPhone(gen.phone);
         if (gen.location) setLocation(gen.location);
-        if (gen.targetRole) setPosition(gen.targetRole);
-        if (gen.targetCompany) setSelectedCompany(gen.targetCompany);
+
+        if (autoDraftMode === "general" || !gen.targetRole) {
+          setTargetMode("general");
+          setPosition("");
+          setSelectedCompany("");
+        } else {
+          setTargetMode("specific");
+          setPosition(gen.targetRole);
+          if (gen.targetCompany) setSelectedCompany(gen.targetCompany);
+        }
+
         if (gen.summary) setSummary(gen.summary);
-        if (gen.skills) setSkills(gen.skills);
+        setSkills(gen.skills || autoDraftSkills.trim());
 
         type GenExp = { company?: string; role?: string; startDate?: string; endDate?: string; location?: string; details?: string };
-        if (Array.isArray(gen.experience) && gen.experience.length > 0) {
+        if (Array.isArray(gen.experience)) {
           setExperienceItems(
             gen.experience.map((e: GenExp) => ({
               id: makeId(),
-              company: e.company || "Tech Company",
-              role: e.role || gen.targetRole,
-              startDate: e.startDate || "2023",
-              endDate: e.endDate || "Present",
-              location: e.location || "Hybrid",
+              company: e.company || "",
+              role: e.role || "",
+              startDate: e.startDate || "",
+              endDate: e.endDate || "",
+              location: e.location || "",
               details: e.details || "",
             }))
           );
@@ -641,10 +671,10 @@ export default function CreatePage() {
           setEducation(
             gen.education.map((ed: GenEdu) => ({
               id: makeId(),
-              degree: ed.degree || "Degree",
-              institution: ed.institution || "University",
-              startDate: ed.startYear || "2020",
-              endDate: ed.endYear || "2024",
+              degree: ed.degree || "",
+              institution: ed.institution || "",
+              startDate: ed.startYear || "",
+              endDate: ed.endYear || "",
               grade: ed.grade || "",
               details: ed.details || "",
             }))
@@ -656,16 +686,16 @@ export default function CreatePage() {
           setProjects(
             gen.projects.map((p: GenProj) => ({
               id: makeId(),
-              name: p.name || "Project",
-              role: p.role || "Developer",
+              name: p.name || "",
+              technologies: autoDraftSkills.trim(),
               link: p.link || "",
-              details: p.details || "",
+              description: p.details || "",
             }))
           );
         }
 
         setShowAutoDraftModal(false);
-        alert("✨ Success! Resume auto-drafted with Google XYZ formula action verbs and ATS keywords.");
+        alert("✨ Done! Resume auto-drafted with clean grammar strictly from YOUR real skills & college details.");
       } else {
         alert(data.error || "Failed to auto-generate. Please try again.");
       }
@@ -1041,8 +1071,14 @@ export default function CreatePage() {
     else if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = "Please enter a valid email address.";
     if (targetMode === "specific" && !selectedCompany.trim()) next.company = "Select a company or enter a company name.";
     if (targetMode === "specific" && !position.trim()) next.position = "Please enter the target position.";
-    if (!experience.trim() && !resumeText.trim() && experienceItems.length === 0) next.experience = "Add experience or upload an existing resume.";
-    if (!skills.trim() && !resumeText.trim()) next.skills = "Add at least a few relevant skills.";
+    const hasEducationOrProjects =
+      education.some((item) => item.degree.trim() || item.institution.trim()) ||
+      projects.some((item) => item.name.trim() || item.description.trim()) ||
+      internships.length > 0;
+    if (!experience.trim() && !resumeText.trim() && experienceItems.length === 0 && !hasEducationOrProjects) {
+      next.experience = "Add your education, projects, or experience (or upload a resume).";
+    }
+    if (!skills.trim() && !resumeText.trim()) next.skills = "Add at least a few of your real skills.";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -1159,8 +1195,8 @@ export default function CreatePage() {
               <strong style={{ color: "white", fontSize: 16 }}>Low on Time? Try Smart AI Auto-Draft</strong>
               <span style={{ backgroundColor: "#22c55e", color: "black", fontSize: 11, fontWeight: 800, padding: "2px 8px", borderRadius: 10 }}>ZERO EFFORT</span>
             </div>
-            <p style={{ color: "#cbd5e1", fontSize: 13, margin: 0, maxWidth: 640, lineHeight: 1.5 }}>
-              Don&apos;t want to write lengthy descriptions? Just enter your role and company names — Gemini AI writes full Google XYZ formula bullets, executive summary, and ATS keywords for you!
+            <p style={{ color: "#cbd5e1", fontSize: 13.5, margin: 0, maxWidth: 650, lineHeight: 1.55 }}>
+              Just enter your <strong>Name, Biodata, College &amp; Real Skills</strong> (no job position required!). AI writes clean grammar &amp; descriptions strictly from <strong>your real skills</strong> — zero fake skills added!
             </p>
           </div>
           <div style={{ display: "flex", gap: 12 }}>
@@ -1171,9 +1207,13 @@ export default function CreatePage() {
               type="button"
               onClick={() => {
                 setAutoDraftName(fullName);
-                setAutoDraftRole(position || "Software Engineer");
+                setAutoDraftEmail(email);
+                setAutoDraftPhone(phone);
+                setAutoDraftLocation(location);
+                setAutoDraftRole(position);
                 setAutoDraftCompany(selectedCompany);
                 setAutoDraftSkills(skills);
+                setAutoDraftMode(targetMode === "general" ? "general" : position ? "targeted" : "general");
                 setShowAutoDraftModal(true);
               }}
               style={{ padding: "10px 20px", borderRadius: 8, background: "linear-gradient(135deg, #7c3aed, #2563eb)", color: "white", border: "none", fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 14px rgba(124, 58, 237, 0.45)" }}
@@ -1185,63 +1225,115 @@ export default function CreatePage() {
 
         {/* AUTO-DRAFT MODAL */}
         {showAutoDraftModal && (
-          <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.8)", backdropFilter: "blur(8px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-            <div style={{ backgroundColor: "#0c0617", border: "1px solid rgba(124, 58, 237, 0.4)", borderRadius: 20, width: "100%", maxWidth: 640, maxHeight: "90vh", overflowY: "auto", padding: 28, boxShadow: "0 25px 60px rgba(0,0,0,0.8)" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+          <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.82)", backdropFilter: "blur(8px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+            <div style={{ backgroundColor: "#0c0617", border: "1px solid rgba(124, 58, 237, 0.4)", borderRadius: 20, width: "100%", maxWidth: 660, maxHeight: "90vh", overflowY: "auto", padding: 28, boxShadow: "0 25px 60px rgba(0,0,0,0.8)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
                 <div>
-                  <h3 style={{ color: "white", fontSize: 20, fontWeight: 800, margin: 0 }}>⚡ Smart AI Auto-Draft</h3>
-                  <p style={{ color: "#94a3b8", fontSize: 13, margin: "4px 0 0" }}>Give basic facts; AI writes your entire ATS resume.</p>
+                  <h3 style={{ color: "white", fontSize: 20, fontWeight: 800, margin: 0 }}>⚡ Honest AI Auto-Draft</h3>
+                  <p style={{ color: "#94a3b8", fontSize: 13, margin: "4px 0 0" }}>
+                    AI writes descriptions strictly from <strong>your real skills &amp; college details</strong> — no fake skills added!
+                  </p>
                 </div>
                 <button type="button" onClick={() => setShowAutoDraftModal(false)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: 20, cursor: "pointer" }}>✕</button>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              {/* RESUME MODE SELECTOR */}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 18 }}>
+                <button
+                  type="button"
+                  onClick={() => setAutoDraftMode("general")}
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    textAlign: "left",
+                    cursor: "pointer",
+                    border: autoDraftMode === "general" ? "1.5px solid #22c55e" : "1px solid rgba(255,255,255,0.12)",
+                    background: autoDraftMode === "general" ? "rgba(34, 197, 94, 0.14)" : "rgba(255,255,255,0.03)",
+                    color: "white",
+                  }}
+                >
+                  <strong style={{ display: "block", fontSize: 13 }}>📄 Normal / General Resume</strong>
+                  <span style={{ fontSize: 11.5, color: "#94a3b8" }}>No job position needed — Biodata + College + Skills</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAutoDraftMode("targeted")}
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    textAlign: "left",
+                    cursor: "pointer",
+                    border: autoDraftMode === "targeted" ? "1.5px solid #a78bfa" : "1px solid rgba(255,255,255,0.12)",
+                    background: autoDraftMode === "targeted" ? "rgba(124, 58, 237, 0.18)" : "rgba(255,255,255,0.03)",
+                    color: "white",
+                  }}
+                >
+                  <strong style={{ display: "block", fontSize: 13 }}>🎯 Job-Targeted Resume</strong>
+                  <span style={{ fontSize: 11.5, color: "#94a3b8" }}>Specify target role / company (still skill-locked)</span>
+                </button>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                   <div>
                     <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Your Full Name *</label>
                     <input value={autoDraftName} onChange={(e) => setAutoDraftName(e.target.value)} placeholder="e.g. Priyanshu Choure" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
                   </div>
                   <div>
-                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Target Role *</label>
-                    <input value={autoDraftRole} onChange={(e) => setAutoDraftRole(e.target.value)} placeholder="e.g. Frontend Engineer" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Email Address</label>
+                    <input value={autoDraftEmail} onChange={(e) => setAutoDraftEmail(e.target.value)} placeholder="e.g. name@email.com" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
                   </div>
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                   <div>
-                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Experience Level</label>
-                    <select value={autoDraftLevel} onChange={(e) => setAutoDraftLevel(e.target.value as any)} style={{ width: "100%", padding: "10px 14px", backgroundColor: "#1e1338", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }}>
-                      <option value="Intern / Fresher">Intern / Fresher</option>
-                      <option value="Junior (1-3 yrs)">Junior (1-3 yrs)</option>
-                      <option value="Mid-Senior (3-6 yrs)">Mid-Senior (3-6 yrs)</option>
-                      <option value="Lead / Staff (7+ yrs)">Lead / Staff (7+ yrs)</option>
-                    </select>
+                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Phone Number</label>
+                    <input value={autoDraftPhone} onChange={(e) => setAutoDraftPhone(e.target.value)} placeholder="e.g. +91 98765 43210" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
                   </div>
                   <div>
-                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Target Company (Optional)</label>
-                    <input value={autoDraftCompany} onChange={(e) => setAutoDraftCompany(e.target.value)} placeholder="e.g. Google, Microsoft, TCS" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>City / Location</label>
+                    <input value={autoDraftLocation} onChange={(e) => setAutoDraftLocation(e.target.value)} placeholder="e.g. Indore, India" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
                   </div>
                 </div>
 
-                <div>
-                  <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Your Core Skills (comma separated) *</label>
-                  <input value={autoDraftSkills} onChange={(e) => setAutoDraftSkills(e.target.value)} placeholder="e.g. React, Next.js, TypeScript, Tailwind, REST APIs, Git" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
-                </div>
+                {autoDraftMode === "targeted" && (
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                    <div>
+                      <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Target Role (Optional)</label>
+                      <input value={autoDraftRole} onChange={(e) => setAutoDraftRole(e.target.value)} placeholder="e.g. Frontend Developer" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                    </div>
+                    <div>
+                      <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Target Company (Optional)</label>
+                      <input value={autoDraftCompany} onChange={(e) => setAutoDraftCompany(e.target.value)} placeholder="e.g. TCS, Infosys, Google" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                    </div>
+                  </div>
+                )}
 
                 <div>
-                  <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Work History (Company - Role) - 1 per line</label>
-                  <span style={{ display: "block", color: "#94a3b8", fontSize: 11, marginBottom: 6 }}>No description needed! AI writes all XYZ bullet points automatically.</span>
-                  <textarea value={autoDraftCompanies} onChange={(e) => setAutoDraftCompanies(e.target.value)} placeholder="Tech Solutions - Frontend Developer - 2023-Present&#10;Innovate Labs - Web Intern - 2022-2023" rows={3} style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13, resize: "vertical" }} />
+                  <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Your REAL Skills (comma separated) *</label>
+                  <span style={{ display: "block", color: "#86efac", fontSize: 11.5, marginBottom: 6 }}>🔒 AI will ONLY write around these skills — we never add skills you don&apos;t know.</span>
+                  <input value={autoDraftSkills} onChange={(e) => setAutoDraftSkills(e.target.value)} placeholder="e.g. HTML, CSS, JavaScript, MS Excel, Communication" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                   <div>
                     <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Degree / Qualification</label>
-                    <input value={autoDraftDegree} onChange={(e) => setAutoDraftDegree(e.target.value)} placeholder="e.g. B.Tech Computer Science" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                    <input value={autoDraftDegree} onChange={(e) => setAutoDraftDegree(e.target.value)} placeholder="e.g. B.Tech CSE / B.Com / 12th" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
                   </div>
                   <div>
                     <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>College / University</label>
-                    <input value={autoDraftCollege} onChange={(e) => setAutoDraftCollege(e.target.value)} placeholder="e.g. Technological University" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                    <input value={autoDraftCollege} onChange={(e) => setAutoDraftCollege(e.target.value)} placeholder="e.g. RGPV University" style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13 }} />
+                  </div>
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  <div>
+                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Projects (Optional, 1 per line)</label>
+                    <textarea value={autoDraftProjects} onChange={(e) => setAutoDraftProjects(e.target.value)} placeholder="Portfolio Website&#10;Student Attendance App" rows={2} style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13, resize: "vertical" }} />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", color: "#cbd5e1", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Work / Internships (Optional)</label>
+                    <textarea value={autoDraftCompanies} onChange={(e) => setAutoDraftCompanies(e.target.value)} placeholder="Company - Role - Duration&#10;(Leave blank if fresher)" rows={2} style={{ width: "100%", padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "white", fontSize: 13, resize: "vertical" }} />
                   </div>
                 </div>
 
@@ -1249,9 +1341,9 @@ export default function CreatePage() {
                   type="button"
                   onClick={handleRunAutoDraft}
                   disabled={isAutoDrafting}
-                  style={{ width: "100%", padding: "14px", marginTop: 8, borderRadius: 10, background: "linear-gradient(135deg, #7c3aed, #2563eb)", color: "white", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: "0 6px 18px rgba(124, 58, 237, 0.4)" }}
+                  style={{ width: "100%", padding: "14px", marginTop: 6, borderRadius: 10, background: "linear-gradient(135deg, #7c3aed, #2563eb)", color: "white", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: "0 6px 18px rgba(124, 58, 237, 0.4)" }}
                 >
-                  {isAutoDrafting ? "⚡ Drafting with Google XYZ Formula..." : "✨ Generate My Complete Resume with AI →"}
+                  {isAutoDrafting ? "⚡ Writing Honest Descriptions from Your Skills..." : "✨ Draft My Resume with AI →"}
                 </button>
               </div>
             </div>
@@ -1722,25 +1814,25 @@ export default function CreatePage() {
 .job-analyzer-copy strong {
   display: block;
   color: #f4eff8;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .job-analyzer-copy p {
   margin: 5px 0 0;
-  color: #85808b;
-  font-size: 9px;
+  color: #a8a2b3;
+  font-size: 13.5px;
   line-height: 1.55;
 }
 
 .job-analyze-button {
   width: 100%;
   margin-top: 14px;
-  padding: 11px 14px;
+  padding: 13px 16px;
   border: 0;
   border-radius: 10px;
   background: linear-gradient(100deg, #7c3aed, #c026d3);
   color: #fff;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   cursor: pointer;
   display: flex;
@@ -1761,12 +1853,12 @@ export default function CreatePage() {
 }
 
 .job-analyze-button span {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .analyze-spinner {
-  width: 11px;
-  height: 11px;
+  width: 14px;
+  height: 14px;
   border: 2px solid rgba(255,255,255,.35);
   border-top-color: #fff;
   border-radius: 50%;
@@ -1780,24 +1872,24 @@ export default function CreatePage() {
 }
 
 .job-analysis-error {
-  margin-top: 10px;
-  padding: 9px 11px;
-  border-radius: 9px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
   background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.22);
   color: #fca5a5;
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 /* ================= ANALYSIS RESULT ================= */
 
 .job-analysis-result {
-  margin-top: 16px;
-  padding: 18px;
-  border: 1px solid rgba(255,255,255,.09);
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid rgba(255,255,255,.1);
   border-radius: 17px;
-  background: rgba(255,255,255,.025);
+  background: rgba(255,255,255,.03);
 }
 
 .job-analysis-header {
@@ -1809,7 +1901,7 @@ export default function CreatePage() {
 
 .analysis-eyebrow {
   color: #c084fc;
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: .13em;
 }
@@ -1817,49 +1909,49 @@ export default function CreatePage() {
 .job-analysis-header h3 {
   margin: 5px 0 0;
   color: #f7f3fa;
-  font-size: 16px;
+  font-size: 20px;
 }
 
 .job-analysis-header p {
   margin: 4px 0 0;
-  color: #85808b;
-  font-size: 9px;
+  color: #a8a2b3;
+  font-size: 14px;
 }
 
 .analysis-status {
   flex-shrink: 0;
-  padding: 5px 8px;
+  padding: 6px 12px;
   border-radius: 20px;
-  background: rgba(74,222,128,.08);
+  background: rgba(74,222,128,.1);
   color: #4ade80;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 800;
 }
 
 .analysis-summary {
   margin-top: 16px;
-  padding: 12px;
-  border-radius: 11px;
-  background: rgba(168,85,247,.045);
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(168,85,247,.06);
 }
 
 .analysis-summary strong {
-  font-size: 9px;
+  font-size: 14px;
   color: #ddd6fe;
 }
 
 .analysis-summary p {
-  margin: 5px 0 0;
-  color: #89838f;
-  font-size: 8px;
-  line-height: 1.6;
+  margin: 6px 0 0;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.65;
 }
 
 .analysis-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 14px;
+  gap: 16px;
+  margin-top: 18px;
 }
 
 .analysis-section {
@@ -1867,130 +1959,131 @@ export default function CreatePage() {
 }
 
 .analysis-section.full {
-  margin-top: 14px;
+  margin-top: 18px;
 }
 
 .analysis-section-title {
   display: block;
-  color: #77717f;
-  font-size: 7px;
-  font-weight: 900;
+  color: #94a3b8;
+  font-size: 11.5px;
+  font-weight: 800;
   letter-spacing: .1em;
 }
 
 .analysis-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 7px;
+  gap: 7px;
+  margin-top: 8px;
 }
 
 .analysis-tags span {
-  padding: 5px 7px;
-  border-radius: 7px;
-  background: rgba(168,85,247,.1);
-  border: 1px solid rgba(168,85,247,.13);
-  color: #d8b4fe;
-  font-size: 7px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: rgba(168,85,247,.12);
+  border: 1px solid rgba(168,85,247,.2);
+  color: #e9d5ff;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 .analysis-tags.muted span {
-  background: rgba(255,255,255,.045);
-  border-color: rgba(255,255,255,.07);
-  color: #aaa4ae;
+  background: rgba(255,255,255,.06);
+  border-color: rgba(255,255,255,.1);
+  color: #cbd5e1;
 }
 
 .keyword-tags span {
-  background: rgba(34,197,94,.07);
-  border-color: rgba(34,197,94,.13);
+  background: rgba(34,197,94,.09);
+  border-color: rgba(34,197,94,.22);
   color: #86efac;
 }
 
 .analysis-guidance {
   display: flex;
-  gap: 10px;
-  margin-top: 15px;
-  padding: 12px;
-  border-radius: 11px;
-  background: rgba(245,158,11,.055);
-  border: 1px solid rgba(245,158,11,.12);
+  gap: 12px;
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(245,158,11,.07);
+  border: 1px solid rgba(245,158,11,.18);
 }
 
 .guidance-icon {
-  width: 25px;
-  height: 25px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 8px;
-  background: rgba(245,158,11,.1);
+  border-radius: 9px;
+  background: rgba(245,158,11,.14);
   color: #fbbf24;
-  font-size: 10px;
+  font-size: 15px;
 }
 
 .analysis-guidance strong {
   color: #fcd34d;
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .analysis-guidance ul {
-  margin: 6px 0 0;
-  padding-left: 13px;
+  margin: 8px 0 0;
+  padding-left: 16px;
 }
 
 .analysis-guidance li {
-  margin: 4px 0;
-  color: #9b949f;
-  font-size: 8px;
-  line-height: 1.5;
+  margin: 6px 0;
+  color: #d1d5db;
+  font-size: 13.5px;
+  line-height: 1.6;
 }
 
 .analysis-roadmap {
-  margin-top: 15px;
+  margin-top: 20px;
 }
 
 .roadmap-list {
-  margin-top: 8px;
+  margin-top: 10px;
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 .roadmap-item {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 7px 0;
+  gap: 12px;
+  padding: 8px 0;
 }
 
 .roadmap-item span {
-  width: 19px;
-  height: 19px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(168,85,247,.1);
-  color: #c084fc;
-  font-size: 7px;
+  background: rgba(168,85,247,.16);
+  color: #d8b4fe;
+  font-size: 12px;
   font-weight: 900;
 }
 
 .roadmap-item p {
   margin: 2px 0 0;
-  color: #99939e;
-  font-size: 8px;
-  line-height: 1.45;
+  color: #d1d5db;
+  font-size: 13.5px;
+  line-height: 1.6;
 }
 
 .reanalyze-button {
-  margin-top: 13px;
-  padding: 7px 10px;
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 8px;
-  background: rgba(255,255,255,.025);
-  color: #9d94a8;
-  font-size: 7px;
-  font-weight: 800;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 9px;
+  background: rgba(255,255,255,.04);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 700;
   cursor: pointer;
 }
 

@@ -18,10 +18,11 @@ export interface MinimalProfileInput {
   location?: string;
   linkedin?: string;
   github?: string;
-  targetRole: string;
+  resumeType?: "targeted" | "general";
+  targetRole?: string;
   targetLevel?: "Intern / Fresher" | "Junior (1-3 yrs)" | "Mid-Senior (3-6 yrs)" | "Lead / Staff (7+ yrs)";
   targetCompany?: string;
-  skills: string; // comma-separated or list
+  skills: string; // comma-separated real skills provided by the user
   workHistory?: Array<{
     role: string;
     company: string;
@@ -172,52 +173,61 @@ async function callGemini(prompt: string, systemInstruction?: string): Promise<s
  * Takes minimal candidate details and drafts a world-class, ATS-compliant resume
  */
 export async function generateSmartResume(input: MinimalProfileInput): Promise<GeneratedResumeData> {
-  const systemInstruction = `You are an elite Silicon Valley executive resume strategist, ATS algorithm expert, and hiring manager for Fortune 500 companies.
-Your mission: Transform minimal raw career facts into a high-converting, ATS-proof international resume.
-RULES:
-1. Every experience bullet point MUST follow the Google XYZ formula: "Accomplished [X] as measured by [Y], by doing [Z]".
-2. Begin every bullet point with strong active power verbs (e.g., Architected, Spearheaded, Engineered, Accelerated, Streamlined, Orchestrated).
-3. Strictly NO first-person pronouns ("I", "my", "we").
-4. Embed relevant industry metrics (latencies reduced, % efficiency gained, revenue impact, user scale).
-5. Output MUST be valid JSON adhering exactly to the requested schema.`;
+  const isGeneralMode = input.resumeType === "general" || !input.targetRole?.trim();
+  const cleanUserSkills = (input.skills || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  const prompt = `Generate a full, highly professional, international-standard resume JSON for this candidate based on minimal inputs:
+  const systemInstruction = `You are an elite international resume writer and career strategist.
+Your mission: Transform minimal candidate facts (name, biodata, college/education, real skills, and optional work titles) into a clean, grammatically flawless, ATS-ready international resume.
+STRICT HONESTY & SKILL-LOCK RULES:
+1. NEVER invent, assume, or add ANY technical skill, framework, language, or tool that the candidate did NOT list in "Core Skills Given".
+2. Base ALL summary sentences, bullet points, and descriptions STRICTLY on the candidate's entered skills, college/degree, and work history.
+3. If the candidate provided NO work history, return "experience": [] — NEVER invent fake past jobs or fake companies!
+4. NEVER fabricate fake awards, fake hackathons, fake certifications, or fake user/traffic numbers. Focus on clear, active, professional phrasing describing genuine capabilities with the listed skills.
+5. Strictly NO first-person pronouns ("I", "my", "we").
+6. ${isGeneralMode ? "This is a GENERAL / NORMAL resume with NO specific job position required. Write a clean, versatile profile summary based strictly on the candidate's education and skills." : "Tailor wording cleanly toward the stated target role without inventing unlearned skills."}
+7. Output MUST be valid JSON adhering exactly to the requested schema.`;
+
+  const prompt = `Generate an honest, grammatically polished international-standard resume JSON strictly based on the candidate's real inputs:
 Candidate Details:
+- Resume Mode: ${isGeneralMode ? "General / Normal Resume (No Job Position Needed)" : "Targeted Resume"}
 - Name: ${input.fullName}
 - Email: ${input.email}
-- Phone: ${input.phone || "+1 (555) 019-2834"}
-- Location: ${input.location || "San Francisco, CA / Remote"}
-- LinkedIn: ${input.linkedin || "linkedin.com/in/" + input.fullName.toLowerCase().replace(/\\s+/g, "")}
-- GitHub: ${input.github || "github.com/" + input.fullName.toLowerCase().replace(/\\s+/g, "")}
-- Target Role: ${input.targetRole}
-- Target Experience Level: ${input.targetLevel || "Mid-Senior (3-6 yrs)"}
-- Target Company: ${input.targetCompany || "Global Tech Employer"}
-- Core Skills Given: ${input.skills}
+- Phone: ${input.phone || ""}
+- Location: ${input.location || ""}
+- LinkedIn: ${input.linkedin || ""}
+- GitHub: ${input.github || ""}
+- Target Role: ${isGeneralMode ? "None (General Profile)" : input.targetRole}
+- Target Experience Level: ${input.targetLevel || "Intern / Fresher"}
+- Target Company: ${isGeneralMode ? "None" : (input.targetCompany || "Not specified")}
+- Candidate's REAL Skills (USE ONLY THESE): ${cleanUserSkills.length > 0 ? cleanUserSkills.join(", ") : "None provided"}
 - Work History Titles: ${JSON.stringify(input.workHistory || [])}
-- Education: ${JSON.stringify(input.education || [])}
-- Projects (if any): ${JSON.stringify(input.projects || [])}
+- Education / College: ${JSON.stringify(input.education || [])}
+- Projects: ${JSON.stringify(input.projects || [])}
 
 JSON Schema required:
 {
   "fullName": "${input.fullName}",
   "email": "${input.email}",
-  "phone": "string",
-  "location": "string",
-  "linkedin": "string",
-  "github": "string",
-  "targetRole": "${input.targetRole}",
-  "targetCompany": "${input.targetCompany || "General"}",
-  "summary": "3-4 punchy sentences highlighting domain expertise, top technical stacks, and track record of delivering scalable systems.",
-  "skills": "Comprehensive comma-separated list of top ATS keywords categorized by languages, frameworks, cloud/tools, and architecture.",
+  "phone": "${input.phone || ""}",
+  "location": "${input.location || ""}",
+  "linkedin": "${input.linkedin || ""}",
+  "github": "${input.github || ""}",
+  "targetRole": "${isGeneralMode ? "" : (input.targetRole || "")}",
+  "targetCompany": "${isGeneralMode ? "" : (input.targetCompany || "")}",
+  "summary": "2-3 crisp, grammatically flawless sentences summarizing ONLY the candidate's real background, college degree (if given), and the exact skills listed above.",
+  "skills": "${cleanUserSkills.join(", ")}",
   "experience": [
     {
       "id": "exp_1",
       "role": "string",
       "company": "string",
-      "startDate": "Mon Year",
-      "endDate": "Present or Mon Year",
+      "startDate": "string",
+      "endDate": "string",
       "location": "string",
-      "details": "Bullet points separated by newline. Each line starts with a bullet point like '• Architected...' with metrics and technical depth."
+      "details": "Bullet points starting with '• ' using active verbs describing real tasks with ONLY the candidate's listed skills (return empty array [] if no workHistory was provided)."
     }
   ],
   "education": [
@@ -225,34 +235,41 @@ JSON Schema required:
       "id": "edu_1",
       "degree": "string",
       "institution": "string",
-      "startYear": "YYYY",
-      "endYear": "YYYY",
+      "startYear": "string",
+      "endYear": "string",
       "grade": "string",
-      "details": "string"
+      "details": "Relevant coursework or focus matching the candidate's real degree and skills."
     }
   ],
   "projects": [
     {
       "id": "proj_1",
       "name": "string",
-      "role": "Lead Architect / Developer",
+      "role": "Developer / Creator",
       "link": "string",
-      "details": "Bullet points separated by newline detailing problem solved, architecture, and user/business impact."
+      "details": "Bullet points describing project work using ONLY the candidate's listed skills (return [] if neither projects nor skills justify one)."
     }
   ],
-  "certifications": [
-    {
-      "id": "cert_1",
-      "name": "string",
-      "issuer": "string",
-      "date": "YYYY",
-      "link": ""
-    }
-  ],
-  "achievements": [
-    "string"
-  ]
+  "certifications": [],
+  "achievements": []
 }`;
+
+  const enforceHonestFields = (draft: GeneratedResumeData): GeneratedResumeData => ({
+    ...draft,
+    fullName: input.fullName || draft.fullName,
+    email: input.email || draft.email,
+    phone: input.phone ?? draft.phone ?? "",
+    location: input.location ?? draft.location ?? "",
+    linkedin: input.linkedin ?? draft.linkedin ?? "",
+    github: input.github ?? draft.github ?? "",
+    targetRole: isGeneralMode ? "" : (input.targetRole || draft.targetRole || ""),
+    targetCompany: isGeneralMode ? "" : (input.targetCompany || draft.targetCompany || ""),
+    // Hard Skill-Lock: never let AI sneak in skills the user didn't provide
+    skills: cleanUserSkills.length > 0 ? cleanUserSkills.join(", ") : "",
+    experience: input.workHistory && input.workHistory.length > 0 ? draft.experience : [],
+    certifications: [],
+    achievements: [],
+  });
 
   // 1. Try Groq (Ultra-Fast 500ms - 1.5s response time)
   const groqResume = await callGroqJSON<GeneratedResumeData>({
@@ -263,7 +280,7 @@ JSON Schema required:
   });
 
   if (groqResume && groqResume.fullName && Array.isArray(groqResume.experience)) {
-    return groqResume;
+    return enforceHonestFields(groqResume);
   }
 
   // 2. Fallback to Gemini
@@ -275,14 +292,14 @@ JSON Schema required:
         .replace(/^```json\s*/i, "")
         .replace(/\s*```$/, "")
         .trim();
-      const parsed = JSON.parse(cleanJson);
-      return parsed as GeneratedResumeData;
+      const parsed = JSON.parse(cleanJson) as GeneratedResumeData;
+      return enforceHonestFields(parsed);
     } catch {
       // Fallback
     }
   }
 
-  // Fallback intelligent synthesizer if Gemini is offline
+  // Fallback intelligent synthesizer strictly from user's real inputs
   return fallbackGenerateResume(input);
 }
 
@@ -439,119 +456,86 @@ Output JSON:
 }
 
 /**
- * Fallback Generator (Rule-based synthesizer when Gemini API key is missing/limited)
+ * Honest Fallback Generator (Uses ONLY candidate's entered skills, college, and history)
  */
 function fallbackGenerateResume(input: MinimalProfileInput): GeneratedResumeData {
   const skillsList = input.skills
     ? input.skills.split(",").map((s) => s.trim()).filter(Boolean)
-    : ["React", "TypeScript", "Next.js", "JavaScript", "Tailwind CSS", "REST APIs", "Git"];
+    : [];
 
-  const role = input.targetRole || "Software Engineer";
-  const comp = input.targetCompany || "Enterprise Technology";
+  const isGeneralMode = input.resumeType === "general" || !input.targetRole?.trim();
+  const role = isGeneralMode ? "" : (input.targetRole?.trim() || "");
+  const comp = isGeneralMode ? "" : (input.targetCompany?.trim() || "");
+  const skillText = skillsList.length > 0 ? skillsList.join(", ") : "core academic and practical skills";
 
   const experiences = (input.workHistory && input.workHistory.length > 0)
     ? input.workHistory.map((w, idx) => ({
         id: `exp_${idx + 1}`,
-        role: w.role || role,
-        company: w.company || "Technology Solutions Inc.",
-        startDate: "Jan 2023",
-        endDate: idx === 0 ? "Present" : "Dec 2022",
-        location: w.location || "Hybrid",
+        role: w.role || role || "Team Member",
+        company: w.company || "Organization",
+        startDate: w.duration?.split("-")[0]?.trim() || "2023",
+        endDate: w.duration?.split("-")[1]?.trim() || (idx === 0 ? "Present" : "2024"),
+        location: w.location || input.location || "",
         details: [
-          `• Architected and shipped scalable frontend modules using ${skillsList.slice(0, 2).join(" & ")}, accelerating component render performance by 32%.`,
-          `• Spearheaded cross-functional integration of RESTful microservices, handling 50,000+ daily requests with 99.9% uptime.`,
-          `• Streamlined CI/CD deployment pipelines and automated test coverage, reducing production defect reports by 25%.`,
+          `• Contributed to ${w.role || role || "project"} responsibilities at ${w.company || "the organization"}${skillsList.length > 0 ? ` utilizing ${skillsList.slice(0, 3).join(", ")}` : ""}.`,
+          `• Collaborated cleanly with team members to maintain reliable execution, clear documentation, and consistent code/task quality.`,
         ].join("\n"),
       }))
-    : [
-        {
-          id: "exp_1",
-          role: role,
-          company: comp,
-          startDate: "2023",
-          endDate: "Present",
-          location: "Hybrid",
-          details: [
-            `• Engineered mission-critical features using ${skillsList.slice(0, 3).join(", ")}, improving user workflow efficiency by 30%.`,
-            `• Designed reusable component architecture adhering to strict accessibility (WCAG 2.1) and responsive design benchmarks.`,
-            `• Partnered with product and engineering leadership to deliver high-priority epics within sprint schedules.`,
-          ].join("\n"),
-        },
-      ];
+    : [];
 
   const education = (input.education && input.education.length > 0)
     ? input.education.map((e, idx) => ({
         id: `edu_${idx + 1}`,
-        degree: e.degree || "Bachelor of Science in Computer Science",
-        institution: e.institution || "University Institute of Technology",
-        startYear: "2020",
-        endYear: e.year || "2024",
-        grade: e.grade || "First Class with Distinction",
-        details: "Coursework: Data Structures, Algorithms, Distributed Systems, Software Engineering, Database Systems.",
+        degree: e.degree || "",
+        institution: e.institution || "",
+        startYear: "",
+        endYear: e.year || "",
+        grade: e.grade || "",
+        details: skillsList.length > 0 ? `Relevant Skills Applied: ${skillsList.join(", ")}` : "",
       }))
-    : [
-        {
-          id: "edu_1",
-          degree: "Bachelor of Technology in Computer Science & Engineering",
-          institution: "State Technological University",
-          startYear: "2020",
-          endYear: "2024",
-          grade: "8.6 CGPA",
-          details: "Specialized in Full Stack Development, Cloud Computing, and Data Structures.",
-        },
-      ];
+    : [];
 
   const projects = (input.projects && input.projects.length > 0)
     ? input.projects.map((p, idx) => ({
         id: `proj_${idx + 1}`,
-        name: p.title || `${role} Cloud Platform`,
-        role: "Lead Developer",
-        link: "https://github.com/example/project",
-        details: [
-          `• Developed full-featured web platform utilizing ${p.techStack || skillsList.slice(0, 3).join(", ")}.`,
-          `• Implemented token-based authentication and secure session persistence, serving 1,000+ registered active users.`,
-        ].join("\n"),
+        name: p.title || "Academic / Personal Project",
+        role: "Creator",
+        link: "",
+        details: `• Built ${p.title || "project"} applying ${p.techStack || skillText} with clean structure and practical problem solving.`,
       }))
-    : [
-        {
-          id: "proj_1",
-          name: "Enterprise Career Intelligence Platform",
-          role: "Lead Full Stack Developer",
-          link: "https://github.com/example/career-platform",
-          details: [
-            `• Built AI-driven career and resume matching engine utilizing React, Next.js, and TypeScript.`,
-            `• Integrated automated ATS scoring algorithms, boosting applicant interview callback rates by 40%.`,
-          ].join("\n"),
-        },
-      ];
+    : [];
+
+  const summaryParts = [];
+  if (education.length > 0 && education[0].degree) {
+    summaryParts.push(
+      `${education[0].degree} candidate${education[0].institution ? ` from ${education[0].institution}` : ""}${role ? ` targeting ${role} opportunities` : ""}.`
+    );
+  } else if (role) {
+    summaryParts.push(`Dedicated ${role} focused on building clean, reliable, and well-structured solutions.`);
+  } else {
+    summaryParts.push(`Motivated and detail-oriented individual committed to continuous learning and practical execution.`);
+  }
+
+  if (skillsList.length > 0) {
+    summaryParts.push(`Hands-on proficiency in ${skillText}, focused on delivering well-tested and maintainable work.`);
+  }
 
   return {
     fullName: input.fullName || "Candidate Name",
-    email: input.email || "candidate@example.com",
-    phone: input.phone || "+1 (555) 234-5678",
-    location: input.location || "San Francisco, CA / Remote",
-    linkedin: input.linkedin || "linkedin.com/in/candidate",
-    github: input.github || "github.com/candidate",
+    email: input.email || "",
+    phone: input.phone || "",
+    location: input.location || "",
+    linkedin: input.linkedin || "",
+    github: input.github || "",
     targetRole: role,
     targetCompany: comp,
-    summary: `Results-driven ${role} with a proven track record of architecting scalable applications and driving technical efficiency. Proficient across ${skillsList.slice(0, 4).join(", ")}, with deep commitment to clean code, performance optimization, and international engineering standards.`,
+    summary: summaryParts.join(" "),
     skills: skillsList.join(", "),
     experience: experiences,
     education: education,
     projects: projects,
-    certifications: [
-      {
-        id: "cert_1",
-        name: "Professional Cloud Developer Certification",
-        issuer: "Cloud Institute",
-        date: "2024",
-        link: "",
-      },
-    ],
-    achievements: [
-      "Awarded Best Performer in Annual Engineering Hackathon (Top 2% out of 500+ participants)",
-      "Published open-source library with 1,200+ GitHub stars and active developer community adoption",
-    ],
+    certifications: [],
+    achievements: [],
   };
 }
 
