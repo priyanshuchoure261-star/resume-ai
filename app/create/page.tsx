@@ -12,6 +12,7 @@ import type { CSSProperties } from "react";
 import type { TargetMode } from "../../types/resume";
 import AuthGuard from "@/components/auth/AuthGuard";
 import PromotionSlot from "@/components/ads/PromotionSlot";
+import { saveResumeToTracker } from "@/lib/resume-storage";
 
 type TemplateId =
   | "classic"
@@ -1131,6 +1132,7 @@ export default function CreatePage() {
       sessionStorage.setItem("RESUME_AI_PROFILE", serialized);
       sessionStorage.setItem("resumeProfile", serialized);
       sessionStorage.setItem(DRAFT_STORAGE_KEY, serialized);
+      saveResumeToTracker(payload as unknown as Record<string, unknown>);
     } catch {
       console.warn("Unable to save ResumeAI profile.");
     }

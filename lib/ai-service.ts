@@ -190,11 +190,13 @@ STRICT HONESTY & SKILL-LOCK RULES:
 6. ${isGeneralMode ? "This is a GENERAL / NORMAL resume with NO specific job position required. Write a clean, versatile profile summary based strictly on the candidate's education and skills." : "Tailor wording cleanly toward the stated target role without inventing unlearned skills."}
 7. Output MUST be valid JSON adhering exactly to the requested schema.`;
 
+  const cleanEmail = typeof input.email === "string" && input.email !== "undefined" ? input.email.trim() : "";
+
   const prompt = `Generate an honest, grammatically polished international-standard resume JSON strictly based on the candidate's real inputs:
 Candidate Details:
 - Resume Mode: ${isGeneralMode ? "General / Normal Resume (No Job Position Needed)" : "Targeted Resume"}
 - Name: ${input.fullName}
-- Email: ${input.email}
+- Email: ${cleanEmail}
 - Phone: ${input.phone || ""}
 - Location: ${input.location || ""}
 - LinkedIn: ${input.linkedin || ""}
@@ -210,7 +212,7 @@ Candidate Details:
 JSON Schema required:
 {
   "fullName": "${input.fullName}",
-  "email": "${input.email}",
+  "email": "${cleanEmail}",
   "phone": "${input.phone || ""}",
   "location": "${input.location || ""}",
   "linkedin": "${input.linkedin || ""}",
@@ -254,14 +256,17 @@ JSON Schema required:
   "achievements": []
 }`;
 
+  const sanitizeValue = (val: string | undefined) =>
+    typeof val === "string" && val.trim() !== "undefined" ? val.trim() : "";
+
   const enforceHonestFields = (draft: GeneratedResumeData): GeneratedResumeData => ({
     ...draft,
-    fullName: input.fullName || draft.fullName,
-    email: input.email || draft.email,
-    phone: input.phone ?? draft.phone ?? "",
-    location: input.location ?? draft.location ?? "",
-    linkedin: input.linkedin ?? draft.linkedin ?? "",
-    github: input.github ?? draft.github ?? "",
+    fullName: sanitizeValue(input.fullName) || sanitizeValue(draft.fullName) || "Candidate",
+    email: cleanEmail || sanitizeValue(draft.email),
+    phone: sanitizeValue(input.phone) || sanitizeValue(draft.phone),
+    location: sanitizeValue(input.location) || sanitizeValue(draft.location),
+    linkedin: sanitizeValue(input.linkedin) || sanitizeValue(draft.linkedin),
+    github: sanitizeValue(input.github) || sanitizeValue(draft.github),
     targetRole: isGeneralMode ? "" : (input.targetRole || draft.targetRole || ""),
     targetCompany: isGeneralMode ? "" : (input.targetCompany || draft.targetCompany || ""),
     // Hard Skill-Lock: never let AI sneak in skills the user didn't provide

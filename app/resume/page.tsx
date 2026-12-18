@@ -7,6 +7,7 @@ import ResumeRenderer from "@/components/resume/ResumeRenderer";
 import AuthGuard from "@/components/auth/AuthGuard";
 import PromotionSlot from "@/components/ads/PromotionSlot";
 import LiveCustomizerModal, { CustomizerProfile } from "@/components/resume/LiveCustomizerModal";
+import { saveResumeToTracker } from "@/lib/resume-storage";
 
 type Education = {
   id: string;
@@ -191,6 +192,10 @@ export default function ResumePage() {
       sessionStorage.setItem(PROFILE_STORAGE_KEY, serialized);
       sessionStorage.setItem("resumeAIData", serialized);
       sessionStorage.setItem("resumeProfile", serialized);
+      saveResumeToTracker(
+        nextProfile as unknown as Record<string, unknown>,
+        analysis as unknown as Record<string, unknown> | null
+      );
     } catch {
       // ignore storage errors
     }

@@ -42,23 +42,25 @@ export default function AdminAdsPage() {
   const [inquiries, setInquiries] = useState<AdInquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [isDatabaseConnected, setIsDatabaseConnected] = useState<boolean | null>(null);
 
   // Live Ad Edit State
   const [bannerConfig, setBannerConfig] = useState({
-    sponsor: "TechCareer Academy",
-    title: "Cracking the Tech Interview 2026",
-    tagline: "Live DSA & System Design Bootcamp with 1:1 Mentorship.",
-    cta: "Claim 35% Discount",
-    link: "https://example.com/tech-interview",
+    sponsor: "ResumeAI Career Suite",
+    title: "Free AI Resume Doctor & Grammar Check",
+    tagline: "Upload your old resume to check grammar, passive phrases & ATS keywords instantly.",
+    cta: "Audit Old Resume",
+    link: "https://resume-ai-one-ebon.vercel.app/audit",
     accent: "#38bdf8",
   });
 
   const [sidebarConfig, setSidebarConfig] = useState({
-    sponsor: "CloudCert Global",
-    title: "AWS & Azure Certification Pass",
-    tagline: "Boost your resume with industry recognized cloud credentials.",
-    cta: "Start Free Practice",
-    link: "https://example.com/cloud-cert",
+    sponsor: "Partner Showcase",
+    title: "Promote Your Tech Brand Here",
+    tagline: "Reach ambitious engineers, graduates & job seekers across every page.",
+    cta: "Book This Ad Slot",
+    link: "https://resume-ai-one-ebon.vercel.app/pricing?tab=advertisers",
     accent: "#f59e0b",
   });
 
@@ -69,6 +71,7 @@ export default function AdminAdsPage() {
       const data = await res.json();
       if (data.success) {
         setInquiries(data.inquiries || []);
+        setIsDatabaseConnected(Boolean(data.isDatabaseConnected));
         if (data.activeAds?.banner) setBannerConfig(data.activeAds.banner);
         if (data.activeAds?.sidebar) setSidebarConfig(data.activeAds.sidebar);
       }
@@ -85,6 +88,7 @@ export default function AdminAdsPage() {
 
   const handleSaveActiveAds = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaveError("");
     try {
       const res = await fetch("/api/ads/inquire", {
         method: "PUT",
@@ -95,12 +99,14 @@ export default function AdminAdsPage() {
         }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 3000);
+      } else {
+        setSaveError(data?.error || "Failed to update active ads.");
       }
     } catch {
-      alert("Failed to update active ads.");
+      setSaveError("Network error updating active ads.");
     }
   };
 
@@ -138,6 +144,26 @@ export default function AdminAdsPage() {
           <p style={styles.subtitle}>
             Review promotion requests from clients, collect payment, and update active banners shown across the site in real time.
           </p>
+
+          {isDatabaseConnected !== null && (
+            <div
+              style={{
+                display: "inline-block",
+                marginTop: 12,
+                padding: "6px 14px",
+                borderRadius: 999,
+                fontSize: 12,
+                fontWeight: 700,
+                background: isDatabaseConnected ? "rgba(34, 197, 94, 0.12)" : "rgba(245, 158, 11, 0.12)",
+                border: isDatabaseConnected ? "1px solid rgba(34, 197, 94, 0.3)" : "1px solid rgba(245, 158, 11, 0.3)",
+                color: isDatabaseConnected ? "#86efac" : "#fcd34d",
+              }}
+            >
+              {isDatabaseConnected
+                ? "🟢 MongoDB Connected — Inquiries & Live Ads saved permanently in cloud"
+                : "🟡 Temporary Cache Mode — Add MONGODB_URI in Vercel to persist ads permanently"}
+            </div>
+          )}
 
           {/* TABS */}
           <div style={styles.tabToggle}>
@@ -318,6 +344,19 @@ export default function AdminAdsPage() {
             {saveSuccess && (
               <div style={styles.saveAlert}>
                 ✓ Success! Active ads updated on the live website.
+              </div>
+            )}
+
+            {saveError && (
+              <div
+                style={{
+                  ...styles.saveAlert,
+                  background: "rgba(239, 68, 68, 0.14)",
+                  borderColor: "rgba(239, 68, 68, 0.35)",
+                  color: "#fca5a5",
+                }}
+              >
+                {saveError}
               </div>
             )}
 

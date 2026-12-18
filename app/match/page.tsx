@@ -5,6 +5,7 @@ import Link from "next/link";
 import CareerChatbot from "@/components/chat/CareerChatbot";
 import AuthGuard from "@/components/auth/AuthGuard";
 import PromotionSlot from "@/components/ads/PromotionSlot";
+import { saveResumeToTracker } from "@/lib/resume-storage";
 
 /* ============================================================
    TYPES
@@ -164,6 +165,10 @@ export default function MatchPage() {
       try {
         sessionStorage.setItem("resumeAI_analysis", JSON.stringify(data));
         sessionStorage.setItem("RESUME_AI_ANALYSIS", JSON.stringify(data));
+        saveResumeToTracker(
+          profile as unknown as Record<string, unknown>,
+          data as unknown as Record<string, unknown>
+        );
       } catch {
         // ignore storage errors
       }

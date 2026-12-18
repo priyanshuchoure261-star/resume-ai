@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import NavAuthButton from "@/components/auth/NavAuthButton";
 
@@ -76,31 +76,54 @@ export default function PricingPage() {
   const [phoneOrWebsite, setPhoneOrWebsite] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tab") === "advertisers") {
+        setActiveTab("advertisers");
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const handleOpenBooking = (packageId: string) => {
     setSelectedPackage(packageId);
+    setSubmitError("");
     setShowModal(true);
   };
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (contactEmail.includes("@")) {
-      try {
-        await fetch("/api/ads/inquire", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            company: companyName,
-            email: contactEmail,
-            phone: phoneOrWebsite,
-            productType: "Selected Package: " + selectedPackage,
-            packageType: selectedPackage || "Advertiser Package",
-            adDescription: message,
-          }),
-        });
-      } catch {
-        // continue
+    setSubmitError("");
+    if (!contactEmail.includes("@")) {
+      setSubmitError("Please enter a valid business email.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/ads/inquire", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          company: companyName,
+          email: contactEmail,
+          phone: phoneOrWebsite,
+          productType: "Selected Package: " + selectedPackage,
+          packageType: selectedPackage || "Advertiser Package",
+          adDescription: message,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        setSubmitError(data?.error || "Unable to submit request right now. Please try again.");
+        return;
       }
+
       setSubmitted(true);
       setTimeout(() => {
         setSubmitted(false);
@@ -110,6 +133,10 @@ export default function PricingPage() {
         setPhoneOrWebsite("");
         setMessage("");
       }, 3500);
+    } catch {
+      setSubmitError("Network error while submitting request. Please check your connection.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -427,8 +454,23 @@ export default function PricingPage() {
                     />
                   </div>
 
-                  <button type="submit" style={styles.submitBtn}>
-                    Submit Sponsorship Request →
+                  {submitError && (
+                    <div
+                      style={{
+                        background: "rgba(239, 68, 68, 0.14)",
+                        border: "1px solid rgba(239, 68, 68, 0.35)",
+                        color: "#fca5a5",
+                        borderRadius: 8,
+                        padding: "10px 12px",
+                        fontSize: 12,
+                      }}
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
+                  <button type="submit" disabled={submitting} style={styles.submitBtn}>
+                    {submitting ? "Submitting..." : "Submit Sponsorship Request →"}
                   </button>
                   <p style={{ fontSize: 11, color: "#64748b", textAlign: "center", margin: 0 }}>
                     🔒 We respect your privacy. No spam guaranteed.

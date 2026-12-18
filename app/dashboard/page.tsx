@@ -159,7 +159,7 @@ export default function DashboardPage() {
             title: `${position} Resume`,
             targetCompany: company,
             targetPosition: position,
-            template: profile.template || "classic",
+            template: profile.templateId || profile.template || "classic",
             score: analysis?.overallScore || 82,
             updatedAt: new Date().toISOString(),
             profileData: profile,
@@ -260,12 +260,17 @@ export default function DashboardPage() {
       const serializedProfile = JSON.stringify(resume.profileData);
       sessionStorage.setItem("resumeAI_profile", serializedProfile);
       sessionStorage.setItem("resumeAIData", serializedProfile);
+      sessionStorage.setItem("RESUME_AI_PROFILE", serializedProfile);
       sessionStorage.setItem("resumeProfile", serializedProfile);
+      sessionStorage.setItem("resumeAI_create_draft", serializedProfile);
 
       if (resume.analysisData) {
         const serializedAnalysis = JSON.stringify(resume.analysisData);
         sessionStorage.setItem("resumeAI_analysis", serializedAnalysis);
         sessionStorage.setItem("RESUME_AI_ANALYSIS", serializedAnalysis);
+      } else {
+        sessionStorage.removeItem("resumeAI_analysis");
+        sessionStorage.removeItem("RESUME_AI_ANALYSIS");
       }
     } catch {
       // storage error

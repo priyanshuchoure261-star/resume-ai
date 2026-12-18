@@ -10,30 +10,30 @@ type PromotionSlotProps = {
 
 const SAMPLE_ADS = [
   {
-    sponsor: "TechCareer Academy",
-    title: "Cracking the Tech Interview 2026",
-    tagline: "Live DSA & System Design Bootcamp with 1:1 Mentorship.",
-    cta: "Claim 35% Discount",
-    link: "https://example.com/tech-interview",
-    badge: "Featured Partner",
+    sponsor: "ResumeAI Career Suite",
+    title: "Free AI Resume Doctor & Grammar Check",
+    tagline: "Upload your old resume to check grammar, passive phrases & ATS keywords instantly.",
+    cta: "Audit Old Resume",
+    link: "/audit",
+    badge: "Featured Tool",
     accent: "#38bdf8",
   },
   {
-    sponsor: "CloudCert Global",
-    title: "AWS & Azure Certification Pass",
-    tagline: "Boost your resume with industry recognized cloud credentials.",
-    cta: "Start Free Practice",
-    link: "https://example.com/cloud-cert",
-    badge: "Trending Tool",
+    sponsor: "Partner Showcase",
+    title: "Promote Your Tech Brand Here",
+    tagline: "Reach ambitious engineers, graduates & job seekers across every page.",
+    cta: "Book This Ad Slot",
+    link: "/pricing?tab=advertisers",
+    badge: "Sponsored Slot",
     accent: "#f59e0b",
   },
   {
-    sponsor: "InterviewMock AI",
-    title: "Simulate Real FAANG Behavioral Rounds",
-    tagline: "Get instant AI feedback on tone, clarity, and STAR responses.",
-    cta: "Try Free Mock",
-    link: "https://example.com/mock-ai",
-    badge: "Top Rated",
+    sponsor: "ResumeAI Builder",
+    title: "Build ATS-Ready Resumes in 2 Minutes",
+    tagline: "10 international templates with skill-locked AI drafting & clean PDF export.",
+    cta: "Build Resume Free",
+    link: "/create",
+    badge: "100% Free",
     accent: "#ec4899",
   },
 ];
@@ -64,7 +64,11 @@ export default function PromotionSlot({
   }, []);
 
   const liveAd = slot === "sidebar" ? activeAds?.sidebar : activeAds?.banner;
-  const currentAd = liveAd || SAMPLE_ADS[slot === "sidebar" ? 1 : slot === "card" ? 2 : 0];
+  const fallbackAd = SAMPLE_ADS[slot === "sidebar" ? 1 : slot === "card" ? 2 : 0];
+  // Ignore unedited placeholder example.com links so visitors never hit dead pages
+  const rawAd = liveAd && liveAd.link && !liveAd.link.includes("example.com") ? liveAd : fallbackAd;
+  const currentAd = rawAd;
+  const isExternalLink = /^https?:\/\//i.test(currentAd.link || "");
 
   const handleInquiry = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,7 +132,7 @@ export default function PromotionSlot({
           </span>
 
           <Link
-            href="/pricing"
+            href="/pricing?tab=advertisers"
             style={{
               color: "#94a3b8",
               fontSize: 11,
@@ -149,24 +153,43 @@ export default function PromotionSlot({
           {currentAd.tagline}
         </p>
 
-        <a
-          href={currentAd.link}
-          target="_blank"
-          rel="noopener noreferrer sponsored"
-          style={{
-            display: "block",
-            textAlign: "center",
-            padding: "8px 14px",
-            background: "linear-gradient(135deg, #7c3aed, #4f46e5)",
-            color: "white",
-            fontSize: 12,
-            fontWeight: 700,
-            borderRadius: 8,
-            textDecoration: "none",
-          }}
-        >
-          {currentAd.cta || "Learn More"} →
-        </a>
+        {isExternalLink ? (
+          <a
+            href={currentAd.link}
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            style={{
+              display: "block",
+              textAlign: "center",
+              padding: "8px 14px",
+              background: "linear-gradient(135deg, #7c3aed, #4f46e5)",
+              color: "white",
+              fontSize: 12,
+              fontWeight: 700,
+              borderRadius: 8,
+              textDecoration: "none",
+            }}
+          >
+            {currentAd.cta || "Learn More"} →
+          </a>
+        ) : (
+          <Link
+            href={currentAd.link || "/pricing?tab=advertisers"}
+            style={{
+              display: "block",
+              textAlign: "center",
+              padding: "8px 14px",
+              background: "linear-gradient(135deg, #7c3aed, #4f46e5)",
+              color: "white",
+              fontSize: 12,
+              fontWeight: 700,
+              borderRadius: 8,
+              textDecoration: "none",
+            }}
+          >
+            {currentAd.cta || "Learn More"} →
+          </Link>
+        )}
 
         {renderModal()}
       </aside>
@@ -239,26 +262,44 @@ export default function PromotionSlot({
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <a
-          href={currentAd.link}
-          target="_blank"
-          rel="noopener noreferrer sponsored"
-          style={{
-            padding: "9px 18px",
-            background: "linear-gradient(135deg, #7c3aed, #4f46e5)",
-            color: "white",
-            fontSize: 13,
-            fontWeight: 700,
-            borderRadius: 10,
-            textDecoration: "none",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {currentAd.cta || "Check Offer"} →
-        </a>
+        {isExternalLink ? (
+          <a
+            href={currentAd.link}
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            style={{
+              padding: "9px 18px",
+              background: "linear-gradient(135deg, #7c3aed, #4f46e5)",
+              color: "white",
+              fontSize: 13,
+              fontWeight: 700,
+              borderRadius: 10,
+              textDecoration: "none",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {currentAd.cta || "Check Offer"} →
+          </a>
+        ) : (
+          <Link
+            href={currentAd.link || "/audit"}
+            style={{
+              padding: "9px 18px",
+              background: "linear-gradient(135deg, #7c3aed, #4f46e5)",
+              color: "white",
+              fontSize: 13,
+              fontWeight: 700,
+              borderRadius: 10,
+              textDecoration: "none",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {currentAd.cta || "Check Offer"} →
+          </Link>
+        )}
 
         <Link
-          href="/pricing"
+          href="/pricing?tab=advertisers"
           style={{
             padding: "8px 14px",
             background: "rgba(255, 255, 255, 0.05)",
@@ -333,7 +374,7 @@ export default function PromotionSlot({
           </p>
 
           <Link
-            href="/pricing"
+            href="/pricing?tab=advertisers"
             onClick={() => setShowInquiryModal(false)}
             style={{
               display: "block",

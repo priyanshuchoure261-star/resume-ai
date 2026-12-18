@@ -5,6 +5,7 @@ import Link from "next/link";
 import CareerChatbot from "@/components/chat/CareerChatbot";
 import AuthGuard from "@/components/auth/AuthGuard";
 import PromotionSlot from "@/components/ads/PromotionSlot";
+import { saveResumeToTracker } from "@/lib/resume-storage";
 
 type ResumeData = {
   selectedCompany?: string;
@@ -184,7 +185,13 @@ export default function OptimizePage() {
             resumeData.experience ||
             resumeData.skills ||
             resumeData.resumeText ||
-            resumeData.fileName
+            resumeData.fileName ||
+            (Array.isArray((resumeData as Record<string, unknown>).education) &&
+              ((resumeData as Record<string, unknown>).education as unknown[]).length > 0) ||
+            (Array.isArray((resumeData as Record<string, unknown>).projects) &&
+              ((resumeData as Record<string, unknown>).projects as unknown[]).length > 0) ||
+            (Array.isArray((resumeData as Record<string, unknown>).experienceItems) &&
+              ((resumeData as Record<string, unknown>).experienceItems as unknown[]).length > 0)
         );
 
         if (!hasUsefulData) {
@@ -371,6 +378,11 @@ export default function OptimizePage() {
           sessionStorage.setItem(
             "RESUME_AI_ANALYSIS",
             JSON.stringify(analysisToStore)
+          );
+
+          saveResumeToTracker(
+            resumeData as unknown as Record<string, unknown>,
+            analysisToStore as unknown as Record<string, unknown>
           );
         } catch (storageError) {
           console.warn(

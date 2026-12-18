@@ -7,7 +7,7 @@ export default function AdvertiseRedirect() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace("/pricing");
+    router.replace("/pricing?tab=advertisers");
   }, [router]);
 
   return (
