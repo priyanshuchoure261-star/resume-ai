@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
+function getMongoUri(): string {
+  return process.env.MONGODB_URI?.trim() || "";
+}
 
 /**
  * Global is used here to maintain a cached connection across hot reloads
@@ -10,6 +12,7 @@ const MONGODB_URI = process.env.MONGODB_URI;
 interface MongooseCache {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
+  lastError: string | null;
 }
 
 declare global {
@@ -17,38 +20,52 @@ declare global {
   var mongooseCache: MongooseCache | undefined;
 }
 
-let cached: MongooseCache = global.mongooseCache || { conn: null, promise: null };
+const cached: MongooseCache = global.mongooseCache || {
+  conn: null,
+  promise: null,
+  lastError: null,
+};
 
 if (!global.mongooseCache) {
   global.mongooseCache = cached;
 }
 
 export async function connectToDatabase(): Promise<typeof mongoose | null> {
-  if (!MONGODB_URI) {
-    // If MongoDB URI is not set, we don't throw to prevent crashing the whole app;
-    // APIs can check if connected and fall back gracefully.
+  const uri = getMongoUri();
+  if (!uri) {
+    cached.lastError = "MONGODB_URI environment variable is not set.";
     return null;
   }
 
-  if (cached.conn) {
+  if (cached.conn && mongoose.connection.readyState === 1) {
     return cached.conn;
   }
 
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
+      serverSelectionTimeoutMS: 5000,
     };
 
-    cached.promise = mongoose.connect(MONGODB_URI, opts).then((m) => {
+    cached.promise = mongoose.connect(uri, opts).then((m) => {
+      cached.lastError = null;
       return m;
     });
   }
 
   try {
     cached.conn = await cached.promise;
-  } catch (e) {
+    if (mongoose.connection.readyState !== 1) {
+      cached.conn = null;
+      cached.promise = null;
+      return null;
+    }
+    cached.lastError = null;
+  } catch (e: unknown) {
+    cached.conn = null;
     cached.promise = null;
-    console.error("MongoDB connection error:", e);
+    cached.lastError = e instanceof Error ? e.message : String(e);
+    console.error("MongoDB connection error:", cached.lastError);
     return null;
   }
 
@@ -56,5 +73,10 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
 }
 
 export function isMongoConfigured(): boolean {
-  return Boolean(process.env.MONGODB_URI && process.env.MONGODB_URI.length > 5);
+  const uri = getMongoUri();
+  return uri.length > 5 && uri.startsWith("mongodb");
+}
+
+export function getLastMongoError(): string | null {
+  return cached.lastError;
 }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import os from "os";
-import { connectToDatabase, isMongoConfigured } from "@/lib/mongodb";
+import { connectToDatabase, getLastMongoError, isMongoConfigured } from "@/lib/mongodb";
 import AdInquiry from "@/models/AdInquiry";
 import AdBanner from "@/models/AdBanner";
 
@@ -93,12 +93,12 @@ export async function GET() {
   try {
     let inquiries: InquiryItem[] = [];
     let activeAds: ActiveAdsPayload | null = null;
-    const mongoReady = isMongoConfigured();
+    const db = isMongoConfigured() ? await connectToDatabase() : null;
+    const mongoConnected = Boolean(db);
 
-    // 1. Try MongoDB first if configured
-    if (mongoReady) {
+    // 1. Try MongoDB first if actually connected
+    if (mongoConnected) {
       try {
-        await connectToDatabase();
         const mongoInquiries = await AdInquiry.find().sort({ createdAt: -1 }).lean();
         if (mongoInquiries && mongoInquiries.length > 0) {
           inquiries = mongoInquiries.map((doc) => ({
@@ -172,7 +172,8 @@ export async function GET() {
       success: true,
       inquiries,
       activeAds,
-      isDatabaseConnected: mongoReady,
+      isDatabaseConnected: mongoConnected,
+      dbError: mongoConnected ? null : getLastMongoError(),
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Error fetching inquiries";
@@ -206,12 +207,12 @@ export async function POST(request: NextRequest) {
       status: "pending",
     };
 
-    const mongoReady = isMongoConfigured();
+    const db = isMongoConfigured() ? await connectToDatabase() : null;
+    const mongoConnected = Boolean(db);
     let savedToDb = false;
 
-    if (mongoReady) {
+    if (mongoConnected) {
       try {
-        await connectToDatabase();
         await AdInquiry.create({
           companyName: newInquiry.company,
           contactName: body.contactName || newInquiry.company,
@@ -241,7 +242,8 @@ export async function POST(request: NextRequest) {
       message: "Ad inquiry submitted successfully! Our partnerships team will contact you shortly.",
       inquiryId: newInquiry.id,
       savedToDb,
-      isDatabaseConnected: mongoReady,
+      isDatabaseConnected: mongoConnected,
+      dbError: mongoConnected ? null : getLastMongoError(),
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Error submitting inquiry";
@@ -253,11 +255,11 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     const body = (await request.json()) as ActiveAdsPayload;
-    const mongoReady = isMongoConfigured();
+    const db = isMongoConfigured() ? await connectToDatabase() : null;
+    const mongoConnected = Boolean(db);
 
-    if (mongoReady) {
+    if (mongoConnected) {
       try {
-        await connectToDatabase();
         if (body.banner) {
           await AdBanner.findOneAndUpdate(
             { slot: "horizontal" },
@@ -299,7 +301,8 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: "Active ads updated successfully!",
-      isDatabaseConnected: mongoReady,
+      isDatabaseConnected: mongoConnected,
+      dbError: mongoConnected ? null : getLastMongoError(),
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Error updating ads";

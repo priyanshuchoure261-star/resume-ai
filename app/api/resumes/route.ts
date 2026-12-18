@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDatabase, isMongoConfigured } from "@/lib/mongodb";
+import { connectToDatabase, getLastMongoError, isMongoConfigured } from "@/lib/mongodb";
 import Resume from "@/models/Resume";
 import { verifyToken } from "@/lib/auth";
 
@@ -32,15 +32,15 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    if (!isMongoConfigured()) {
+    const db = isMongoConfigured() ? await connectToDatabase() : null;
+    if (!db) {
       return NextResponse.json({
         resumes: [],
         isDatabaseConnected: false,
-        message: "MongoDB not connected yet. Storing locally in browser.",
+        dbError: getLastMongoError(),
+        message: "Database unavailable — running in browser Local Mode.",
       });
     }
-
-    await connectToDatabase();
 
     const query: Record<string, unknown> = {};
     if (email) {
@@ -95,7 +95,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!isMongoConfigured()) {
+    const db = isMongoConfigured() ? await connectToDatabase() : null;
+    if (!db) {
       return NextResponse.json({
         success: true,
         resume: {
@@ -105,10 +106,9 @@ export async function POST(req: NextRequest) {
           updatedAt: new Date().toISOString(),
         },
         isDatabaseConnected: false,
+        dbError: getLastMongoError(),
       });
     }
-
-    await connectToDatabase();
 
     let savedResume;
     if (id && id.length === 24) {
@@ -167,11 +167,10 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Resume ID is required" }, { status: 400 });
     }
 
-    if (!isMongoConfigured()) {
+    const db = isMongoConfigured() ? await connectToDatabase() : null;
+    if (!db) {
       return NextResponse.json({ success: true, isDatabaseConnected: false });
     }
-
-    await connectToDatabase();
     await Resume.findByIdAndDelete(id);
 
     return NextResponse.json({ success: true, isDatabaseConnected: true });

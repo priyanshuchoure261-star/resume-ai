@@ -16,9 +16,8 @@ export async function POST(req: NextRequest) {
 
     const cleanEmail = email.toLowerCase().trim();
 
-    // Check if MongoDB is connected
-    if (!isMongoConfigured()) {
-      // Local fallback mode
+    const db = isMongoConfigured() ? await connectToDatabase() : null;
+    if (!db) {
       const token = signToken({
         userId: "local-" + Date.now(),
         email: cleanEmail,
@@ -39,8 +38,6 @@ export async function POST(req: NextRequest) {
         isDatabaseConnected: false,
       });
     }
-
-    await connectToDatabase();
 
     const user = await User.findOne({ email: cleanEmail }).select("+password");
     if (!user || !user.password) {

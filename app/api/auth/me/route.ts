@@ -17,7 +17,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Invalid or expired token" }, { status: 401 });
     }
 
-    if (!isMongoConfigured()) {
+    const db = isMongoConfigured() ? await connectToDatabase() : null;
+    if (!db) {
       return NextResponse.json({
         user: {
           id: decoded.userId,
@@ -29,7 +30,6 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    await connectToDatabase();
     const user = await User.findById(decoded.userId);
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });

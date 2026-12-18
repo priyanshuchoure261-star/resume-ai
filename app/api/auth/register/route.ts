@@ -23,9 +23,8 @@ export async function POST(req: NextRequest) {
 
     const cleanEmail = email.toLowerCase().trim();
 
-    // Check if MongoDB is connected
-    if (!isMongoConfigured()) {
-      // Local development fallback if MONGODB_URI not set yet
+    const db = isMongoConfigured() ? await connectToDatabase() : null;
+    if (!db) {
       const token = signToken({
         userId: "local-" + Date.now(),
         email: cleanEmail,
@@ -35,7 +34,7 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: "Account created (Local mode - configure MONGODB_URI for cloud persistence)",
+        message: "Account created (Local mode)",
         user: {
           id: "local-" + Date.now(),
           name: name.trim(),
@@ -46,8 +45,6 @@ export async function POST(req: NextRequest) {
         isDatabaseConnected: false,
       });
     }
-
-    await connectToDatabase();
 
     const existingUser = await User.findOne({ email: cleanEmail });
     if (existingUser) {
